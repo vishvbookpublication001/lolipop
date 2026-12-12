@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milkberry Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+      <h1 class="text-xl font-bold text-amber-400">Milkberry Admin Login</h1>
+      <p class="text-xs text-slate-400">Withdrawals control ke liye Admin PIN se login karein.</p>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Firebase Project ID</label>
+        <input id="fbProjectId" type="text" value="milkberry007x"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Firebase Web API Key</label>
+        <input id="fbApiKey" type="text" value="AIzaSyCduoX0xyDUHiRnZAniibMKyTSGnXXBPUY"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Admin PIN</label>
+        <input id="adminPin" type="password" placeholder="Enter PIN (Default: 1234)"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <p id="loginErr" class="text-xs text-rose-400 hidden"></p>
+      <button onclick="loginAdmin()"
+        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">
+        Login to Admin
+      </button>
+    </div>
+  </div>
+
+  <div id="adminApp" class="hidden max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-amber-400">Milkberry Admin Dashboard</h1>
+        <p class="text-xs text-slate-400">Withdrawals Approval / Rejection Control (Deposits Automatic)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="loadAllData()" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg text-xs font-medium">
+          Refresh Data
+        </button>
+        <button onclick="logoutAdmin()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-700/50 px-3 py-2 rounded-lg text-xs font-medium">
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Total Customers</div>
+        <div id="statCustomers" class="text-2xl font-bold mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Pending Withdrawals</div>
+        <div id="statPendingWd" class="text-2xl font-bold text-amber-400 mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Auto-Paid Deposits</div>
+        <div id="statPaidDep" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <h2 class="font-semibold text-base text-amber-300">Withdrawals Control (Approve / Reject)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 pr-3">Request ID</th>
+              <th class="py-2 pr-3">Customer ID</th>
+              <th class="py-2 pr-3">Amount</th>
+              <th class="py-2 pr-3">Payout Details</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2">Action</th>
+            </tr>
+          </thead>
+          <tbody id="wdTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <h2 class="font-semibold text-base text-emerald-300">Auto Deposits Log</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 pr-3">Order ID</th>
+              <th class="py-2 pr-3">Customer ID</th>
+              <th class="py-2 pr-3">Amount</th>
+              <th class="py-2 pr-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="depTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <h2 class="font-semibold text-base text-sky-300">Customers List</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 pr-3">Customer ID</th>
+              <th class="py-2 pr-3">Name / Phone</th>
+              <th class="py-2 pr-3">Recharge Bal</th>
+              <th class="py-2 pr-3">Withdrawable Bal</th>
+              <th class="py-2">VIP</th>
+            </tr>
+          </thead>
+          <tbody id="custTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXPECTED_PIN = '1234';
+    let db = null;
+
+    function initFirebase(projectId, apiKey) {
+      const appName = 'milkberry_admin_app';
+      const existing = firebase.apps.find((a) => a.name === appName);
+      const app = existing || firebase.initializeApp({
+        apiKey: apiKey.trim(),
+        authDomain: `${projectId.trim()}.firebaseapp.com`,
+        projectId: projectId.trim()
+      }, appName);
+      db = app.firestore();
+    }
+
+    function loginAdmin() {
+      const projectId = document.getElementById('fbProjectId').value;
+      const apiKey = document.getElementById('fbApiKey').value;
+      const pin = document.getElementById('adminPin').value;
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+
+      if (!projectId || !apiKey) {
+        err.textContent = 'Firebase Project ID aur Web API Key dono bharo.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (pin !== EXPECTED_PIN) {
+        err.textContent = 'Galat Admin PIN (Default: 1234).';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      sessionStorage.setItem('mb_fb_admin_auth', JSON.stringify({ projectId, apiKey }));
+      initFirebase(projectId, apiKey);
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      loadAllData();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('mb_fb_admin_auth');
+      location.reload();
+    }
+
+    async function loadAllData() {
+      if (!db) return;
+
+      const [custSnap, depSnap, wdSnap] = await Promise.all([
+        db.collection('customers').limit(200).get(),
+        db.collection('deposits').limit(200).get(),
+        db.collection('withdrawals').limit(200).get()
+      ]);
+
+      const customers = custSnap.docs.map((doc) => ({ docId: doc.id, ...doc.data() }));
+      const deposits = depSnap.docs.map((doc) => ({ docId: doc.id, ...doc.data() }));
+      const withdrawals = wdSnap.docs.map((doc) => ({ docId: doc.id, ...doc.data() }));
+
+      document.getElementById('statCustomers').textContent = customers.length;
+      document.getElementById('statPendingWd').textContent =
+        withdrawals.filter((w) => {
+          const st = String(w.status || '').toLowerCase();
+          return st.includes('process') || st === 'pending';
+        }).length;
+      document.getElementById('statPaidDep').textContent =
+        deposits.filter((d) => {
+          const st = String(d.status || '').toUpperCase();
+          return st === 'SUCCESS' || st === 'PAID';
+        }).length;
+
+      document.getElementById('wdTableBody').innerHTML = withdrawals.map((w) => {
+        const id = w.docId || w.id || '';
+        const status = w.status || 'In Processing';
+        const amt = Number(w.amount || 0);
+        const custId = w.customer_id || '-';
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-mono">${id}</td>
+            <td class="py-2 pr-3 font-semibold text-amber-200">${custId}</td>
+            <td class="py-2 pr-3 font-bold">₹${amt.toLocaleString('en-IN')}</td>
+            <td class="py-2 pr-3 text-slate-300">${w.payout_details || w.method || '-'}</td>
+            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${status}</span></td>
+            <td class="py-2 space-x-2">
+              <button onclick="updateWithdrawal('${id}', '${custId}', ${amt}, 'Approved')" class="bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded text-white">Approve</button>
+              <button onclick="updateWithdrawal('${id}', '${custId}', ${amt}, 'Rejected')" class="bg-rose-600 hover:bg-rose-500 px-2.5 py-1 rounded text-white">Reject</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="py-3 text-slate-400">Koi withdrawal request nahi mili.</td></tr>';
+
+      document.getElementById('depTableBody').innerHTML = deposits.map((d) => `
+        <tr>
+          <td class="py-2 pr-3 font-mono">${d.order_id || d.docId || '-'}</td>
+          <td class="py-2 pr-3">${d.customer_id || '-'}</td>
+          <td class="py-2 pr-3">₹${Number(d.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="py-2 pr-3">${d.status || '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="py-3 text-slate-400">Koi deposit nahi mila.</td></tr>';
+
+      document.getElementById('custTableBody').innerHTML = customers.map((c) => {
+        const withdrawableBal = Number(c.withdrawable_balance ?? c.active_balance ?? c.profit_balance ?? 0);
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-mono text-sky-300">${c.customer_id || c.docId || '-'}</td>
+            <td class="py-2 pr-3">${c.name || '-'} (${c.phone || '-'})</td>
+            <td class="py-2 pr-3">₹${Number(c.recharge_balance || 0).toLocaleString('en-IN')}</td>
+            <td class="py-2 pr-3">₹${withdrawableBal.toLocaleString('en-IN')}</td>
+            <td class="py-2">VIP${c.vip_level ?? 0}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">Koi customer nahi mila.</td></tr>';
+    }
+
+    async function updateWithdrawal(wdDocId, customerId, amount, newStatus) {
+      if (!db || !wdDocId) return;
+      const wdRef = db.collection('withdrawals').doc(String(wdDocId));
+
+      await db.runTransaction(async (tx) => {
+        const wdSnap = await tx.get(wdRef);
+        if (!wdSnap.exists) return;
+        const wdData = wdSnap.data();
+        const prevStatus = String(wdData.status || '').toLowerCase();
+
+        tx.update(wdRef, {
+          status: newStatus,
+          updated_at: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        if (newStatus === 'Rejected' && prevStatus !== 'rejected' && customerId) {
+          const custRef = db.collection('customers').doc(String(customerId));
+          const custSnap = await tx.get(custRef);
+          if (custSnap.exists) {
+            const cust = custSnap.data();
+            const refundAmt = Number(wdData.amount || amount || 0);
+            const curBal = Number(cust.withdrawable_balance ?? cust.active_balance ?? 0);
+            const updatedWds = Array.isArray(cust.withdrawals)
+              ? cust.withdrawals.map((item) => item.id === wdDocId ? { ...item, status: newStatus } : item)
+              : [];
+
+            tx.update(custRef, {
+              withdrawable_balance: curBal + refundAmt,
+              withdrawals: updatedWds
+            });
+          }
+        } else if (customerId) {
+          const custRef = db.collection('customers').doc(String(customerId));
+          const custSnap = await tx.get(custRef);
+          if (custSnap.exists) {
+            const cust = custSnap.data();
+            const updatedWds = Array.isArray(cust.withdrawals)
+              ? cust.withdrawals.map((item) => item.id === wdDocId ? { ...item, status: newStatus } : item)
+              : [];
+            tx.update(custRef, { withdrawals: updatedWds });
+          }
+        }
+      });
+
+      loadAllData();
+    }
+
+    const saved = sessionStorage.getItem('mb_fb_admin_auth');
+    if (saved) {
+      try {
+        const { projectId, apiKey } = JSON.parse(saved);
+        if (projectId && apiKey) {
+          initFirebase(projectId, apiKey);
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('adminApp').classList.remove('hidden');
+          loadAllData();
+        }
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>

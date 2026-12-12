@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milkberry - Berry Berry Creamy Rewards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #FCE4EC;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #FFF5F8;
+      position: relative;
+      box-shadow: 0 0 40px rgba(233, 30, 99, 0.14);
+      padding-bottom: 92px;
+    }
+    .pink-gradient {
+      background: linear-gradient(135deg, #F06292 0%, #E91E63 55%, #AD1457 100%);
+    }
+    .pink-btn-gradient {
+      background: linear-gradient(90deg, #EC407A 0%, #D81B60 50%, #AD1457 100%);
+      box-shadow: 0 6px 16px rgba(216, 27, 96, 0.35);
+    }
+    .gold-btn-gradient {
+      background: linear-gradient(90deg, #FFD54F 0%, #FFB300 100%);
+      box-shadow: 0 4px 12px rgba(255, 179, 0, 0.35);
+    }
+    .spin-bg-gradient {
+      background: radial-gradient(circle at 50% 25%, #C2185B 0%, #880E4F 55%, #4A072B 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 6px 20px rgba(233, 30, 99, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .wheel-transition {
+      transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.22, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none w-[90%] max-w-[390px] flex flex-col items-center gap-2"></div>
+
+  <div id="app" class="app-shell">
+    <div id="loading-screen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#FFF5F8] to-[#FCE4EC]">
+      <div class="w-24 h-24 rounded-full pink-gradient flex items-center justify-center shadow-xl mb-4 animate-bounce">
+        <i class="fa-solid fa-ice-cream text-white text-4xl"></i>
+      </div>
+      <h1 class="text-2xl font-black text-[#AD1457] tracking-tight">MILKBERRY</h1>
+      <p class="text-xs font-semibold text-[#E91E63] uppercase tracking-widest mt-1">Vanilla &amp; Strawberry Dairy</p>
+      <div class="mt-6 w-8 h-8 border-4 border-[#F8BBD0] border-t-[#E91E63] rounded-full animate-spin"></div>
+    </div>
+
+    <div id="auth-view" class="hidden min-h-screen flex flex-col bg-[#FFF5F8] pb-8">
+      <div class="relative pink-gradient rounded-b-[36px] pt-10 pb-12 px-6 text-center text-white overflow-hidden shadow-lg">
+        <div class="absolute -top-10 -left-10 w-36 h-36 bg-white/10 rounded-full"></div>
+        <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-white/10 rounded-full"></div>
+        <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-green-300"></span> 100% CREAMY &amp; PURE
+        </div>
+        <div class="w-20 h-20 mx-auto rounded-full bg-white shadow-lg flex items-center justify-center mb-3 border-4 border-[#F8BBD0]">
+          <i class="fa-solid fa-ice-cream text-[#E91E63] text-3xl"></i>
+        </div>
+        <h1 class="text-2xl font-black tracking-wide">MILKBERRY</h1>
+        <p class="text-xs text-pink-100 font-medium mt-0.5">Vanilla &amp; Strawberry Ice Cream Factory</p>
+      </div>
+
+      <div class="mx-4 -mt-7 bg-white rounded-3xl p-6 card-shadow border border-pink-100 z-10">
+        <div class="grid grid-cols-2 bg-[#FCE4EC] p-1 rounded-full mb-6">
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-full text-sm font-bold transition-all pink-btn-gradient text-white">
+            Register
+          </button>
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-full text-sm font-bold text-[#AD1457] transition-all">
+            Login
+          </button>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Full Name</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-user"></i></span>
+              <input type="text" id="reg-name" required placeholder="Enter your full name" class="w-full pl-10 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63] font-bold text-sm">+91</span>
+              <input type="tel" id="reg-phone" required maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full pl-12 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Password</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="reg-password" required minlength="4" placeholder="Create login password" class="w-full pl-10 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Withdrawal PIN</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-key"></i></span>
+              <input type="password" id="reg-pin" required maxlength="6" minlength="4" inputmode="numeric" placeholder="Set withdrawal PIN (4-6 digits)" class="w-full pl-10 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Invitation Code <span id="reg-ref-status" class="text-gray-400 font-normal">(Optional)</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-gift"></i></span>
+              <input type="text" id="reg-ref" placeholder="Referral code (e.g. MB-1001)" class="w-full pl-10 pr-24 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-bold uppercase focus:outline-none focus:border-[#E91E63]" />
+              <span id="reg-ref-auto-badge" class="hidden absolute right-3 top-1/2 -translate-y-1/2 bg-[#FCE4EC] text-[#AD1457] text-[10px] font-extrabold px-2 py-0.5 rounded-full">AUTO-FILLED</span>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-reg-submit" class="w-full py-3.5 rounded-full pink-btn-gradient text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 mt-2 active:scale-[0.98] transition-transform">
+            <span>Register &amp; Continue</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63] font-bold text-sm">+91</span>
+              <input type="tel" id="login-phone" required maxlength="10" pattern="[0-9]{10}" placeholder="Enter registered mobile number" class="w-full pl-12 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5 ml-1">Password</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="login-password" required placeholder="Enter your password" class="w-full pl-10 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="w-full py-3.5 rounded-full pink-btn-gradient text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 mt-2 active:scale-[0.98] transition-transform">
+            <span>Login</span>
+            <i class="fa-solid fa-right-to-bracket"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="main-views" class="hidden">
+
+      <div id="page-home" class="page-section p-3.5 space-y-4">
+        <div class="relative rounded-3xl overflow-hidden shadow-lg h-48 bg-gradient-to-br from-[#FF80AB] via-[#E91E63] to-[#880E4F] p-4 flex flex-col justify-between text-white">
+          <svg class="absolute right-0 bottom-0 w-48 h-48 opacity-95 pointer-events-none" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="vanillaScoopGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFFDF7" />
+                <stop offset="70%" stop-color="#FFF3E0" />
+                <stop offset="100%" stop-color="#F8BBD0" />
+              </radialGradient>
+              <radialGradient id="berryScoopGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FF80AB" />
+                <stop offset="65%" stop-color="#E91E63" />
+                <stop offset="100%" stop-color="#AD1457" />
+              </radialGradient>
+            </defs>
+            <polygon points="115,125 165,125 140,195" fill="#F4A460" stroke="#D2691E" stroke-width="2"/>
+            <line x1="122" y1="140" x2="158" y2="140" stroke="#D2691E" stroke-width="1.5"/>
+            <line x1="128" y1="158" x2="152" y2="158" stroke="#D2691E" stroke-width="1.5"/>
+            <circle cx="122" cy="108" r="32" fill="url(#vanillaScoopGrad)" />
+            <circle cx="152" cy="102" r="30" fill="url(#berryScoopGrad)" />
+            <circle cx="138" cy="76" r="24" fill="url(#vanillaScoopGrad)" />
+            <circle cx="138" cy="52" r="7" fill="#D50000" />
+            <ellipse cx="152" cy="56" rx="10" ry="5" transform="rotate(-25 152 56)" fill="#4CAF50" />
+          </svg>
+
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="flex items-center gap-2 bg-white/95 text-[#E91E63] px-3 py-1 rounded-full shadow-sm">
+              <i class="fa-solid fa-ice-cream text-sm"></i>
+              <span class="font-black text-xs tracking-wider">MILKBERRY</span>
+            </div>
+            <span class="bg-black/25 backdrop-blur-sm text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/20">
+              VANILLA &amp; STRAWBERRY
+            </span>
+          </div>
+
+          <div class="relative z-10 max-w-[66%]">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-pink-100">Creamy Dairy Rewards</p>
+            <h2 class="text-xl font-black leading-tight drop-shadow">ICE CREAM FACTORY</h2>
+            <p class="text-[11px] text-pink-100 mt-1 font-medium">24-Hour Daily Returns &amp; Lucky Spins</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl px-4 py-2.5 card-shadow border border-pink-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center text-xs">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400 font-semibold leading-none">Recharge Bal</p>
+              <p id="home-recharge-bal" class="text-sm font-black text-gray-900 mt-0.5">₹0</p>
+            </div>
+          </div>
+          <div class="h-6 w-[1px] bg-pink-100"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center text-xs">
+              <i class="fa-solid fa-coins"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400 font-semibold leading-none">Active Bal</p>
+              <p id="home-active-bal" class="text-sm font-black text-[#E91E63] mt-0.5">₹0</p>
+            </div>
+          </div>
+          <button type="button" onclick="navigateTo('recharge')" class="pink-btn-gradient text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full active:scale-95">
+            + Recharge
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          <button type="button" onclick="navigateTo('recharge')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center card-shadow border border-pink-50 active:scale-95 transition-transform">
+            <div class="w-11 h-11 rounded-2xl pink-gradient flex items-center justify-center text-white text-lg shadow-sm mb-1.5">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <span class="text-[11px] font-bold text-gray-800">Recharge</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('withdraw')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center card-shadow border border-pink-50 active:scale-95 transition-transform">
+            <div class="w-11 h-11 rounded-2xl pink-gradient flex items-center justify-center text-white text-lg shadow-sm mb-1.5">
+              <i class="fa-solid fa-money-bill-transfer"></i>
+            </div>
+            <span class="text-[11px] font-bold text-gray-800">Withdraw</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('invite')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center card-shadow border border-pink-50 active:scale-95 transition-transform">
+            <div class="w-11 h-11 rounded-2xl pink-gradient flex items-center justify-center text-white text-lg shadow-sm mb-1.5">
+              <i class="fa-solid fa-share-nodes"></i>
+            </div>
+            <span class="text-[11px] font-bold text-gray-800">Invite</span>
+          </button>
+
+          <button type="button" onclick="openTelegramSupport()" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center card-shadow border border-pink-50 active:scale-95 transition-transform">
+            <div class="w-11 h-11 rounded-2xl pink-gradient flex items-center justify-center text-white text-lg shadow-sm mb-1.5">
+              <i class="fa-solid fa-headset"></i>
+            </div>
+            <span class="text-[11px] font-bold text-gray-800">Online</span>
+          </button>
+        </div>
+
+        <div class="bg-white p-1.5 rounded-full card-shadow border border-pink-100 grid grid-cols-2">
+          <button type="button" id="plan-tab-normal" onclick="switchPlanTab('normal')" class="py-2.5 rounded-full text-xs font-extrabold transition-all pink-btn-gradient text-white">
+            Normal Plan
+          </button>
+          <button type="button" id="plan-tab-vip" onclick="switchPlanTab('vip')" class="py-2.5 rounded-full text-xs font-extrabold text-gray-600 transition-all">
+            VIP Plan
+          </button>
+        </div>
+
+        <div id="plans-container" class="space-y-3.5 pb-4"></div>
+
+        <div id="center-reward-popup" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
+          <div class="bg-white/95 backdrop-blur-md border border-pink-100 shadow-xl rounded-2xl px-3.5 py-2 flex items-center gap-2.5 whitespace-nowrap">
+            <div class="w-8 h-8 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-gift text-sm"></i>
+            </div>
+            <div class="text-left">
+              <div class="flex items-center gap-1.5">
+                <span id="center-reward-user" class="text-[11px] font-black text-gray-900">User 96****62</span>
+                <span id="center-reward-badge" class="bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase">REWARD</span>
+              </div>
+              <p id="center-reward-text" class="text-[10px] font-semibold text-gray-500 leading-tight mt-0.5">won ₹250 on Lucky Wheel</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-income" class="page-section hidden">
+        <div class="pink-gradient pt-4 pb-20 px-4 text-white relative overflow-hidden">
+          <div class="flex items-center justify-between relative z-10">
+            <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <h2 class="text-base font-extrabold tracking-wide">Income</h2>
+            <button type="button" onclick="refreshUserData()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:rotate-180 transition-transform">
+              <i class="fa-solid fa-rotate text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-3.5 -mt-14 space-y-4">
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100">
+            <div class="flex items-center justify-between pb-3 border-b border-pink-50">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl pink-gradient flex items-center justify-center text-white shadow-sm">
+                  <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-gray-900">Portfolio Balances</h3>
+                  <p class="text-[11px] text-gray-400 font-medium">Live Account Balance Ledger</p>
+                </div>
+              </div>
+              <div class="bg-[#FCE4EC] text-[#C2185B] px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">
+                <i class="fa-regular fa-clock"></i>
+                <span>Cutoff: <span id="cutoff-timer">23:59:59</span></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 divide-x divide-pink-100 py-4 text-center">
+              <div>
+                <p id="inc-active-bal" class="text-lg font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Active Balance</p>
+                <button type="button" onclick="navigateTo('withdraw')" class="text-[11px] font-bold text-[#E91E63] mt-1 inline-flex items-center gap-0.5">
+                  Withdraw <span class="text-[9px]">↗</span>
+                </button>
+              </div>
+              <div>
+                <p id="inc-recharge-bal" class="text-lg font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Recharge Balance</p>
+                <button type="button" onclick="navigateTo('recharge')" class="text-[11px] font-bold text-[#E91E63] mt-1 inline-flex items-center gap-0.5">
+                  Top-up +
+                </button>
+              </div>
+              <div>
+                <p id="inc-total-income" class="text-lg font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Total Income</p>
+                <button type="button" onclick="openIncomeDetailsModal('all')" class="text-[11px] font-bold text-[#E91E63] mt-1 inline-flex items-center gap-0.5">
+                  Details <span class="text-[9px]">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-[#FFF5F8] rounded-2xl p-3 grid grid-cols-3 text-center border border-pink-100">
+              <div>
+                <p class="text-[10px] text-gray-500 font-semibold">Active Packages</p>
+                <p id="inc-active-pkgs" class="text-xs font-extrabold text-gray-900 mt-0.5">0 Active</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-500 font-semibold">Daily Return</p>
+                <p id="inc-daily-return" class="text-xs font-extrabold text-[#E91E63] mt-0.5">+₹0/day</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-500 font-semibold">Total Invested</p>
+                <p id="inc-total-invested" class="text-xs font-extrabold text-gray-900 mt-0.5">₹0</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="income-packages-container"></div>
+        </div>
+      </div>
+
+      <div id="page-spin" class="page-section hidden min-h-[calc(100vh-80px)] spin-bg-gradient text-white px-4 pt-5 pb-8">
+        <div class="text-center">
+          <div class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 px-3.5 py-1 rounded-full text-[10px] font-extrabold tracking-widest text-pink-200">
+            <i class="fa-solid fa-sparkles text-amber-300"></i> DAILY REWARDS &amp; CASH PRIZES
+          </div>
+          <h2 class="text-2xl font-black mt-2 tracking-tight">Lucky Spin</h2>
+        </div>
+
+        <div class="relative w-72 h-72 mx-auto my-5 flex items-center justify-center">
+          <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+            <div class="w-5 h-5 rounded-full bg-white border-4 border-[#E91E63] shadow-md"></div>
+            <div class="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[12px] border-t-white -mt-1"></div>
+          </div>
+
+          <div class="w-full h-full rounded-full p-2.5 bg-gradient-to-b from-pink-200 via-pink-400 to-pink-700 shadow-[0_0_35px_rgba(255,64,129,0.5)]">
+            <div id="wheel-spinner" class="w-full h-full rounded-full overflow-hidden relative wheel-transition" style="transform: rotate(0deg);">
+              <svg viewBox="0 0 200 200" class="w-full h-full">
+                <g transform="translate(100,100)">
+                  <path d="M0,0 L0,-100 A100,100 0 0,1 70.7,-70.7 Z" fill="#FFF5F8"/>
+                  <text x="26" y="-58" fill="#880E4F" font-size="9" font-weight="800" transform="rotate(22.5 26 -58)" text-anchor="middle">Sorry</text>
+                  <path d="M0,0 L70.7,-70.7 A100,100 0 0,1 100,0 Z" fill="#E91E63"/>
+                  <text x="62" y="-26" fill="#FFFFFF" font-size="10" font-weight="800" transform="rotate(67.5 62 -26)" text-anchor="middle">₹5</text>
+                  <path d="M0,0 L100,0 A100,100 0 0,1 70.7,70.7 Z" fill="#FFF5F8"/>
+                  <text x="62" y="28" fill="#880E4F" font-size="10" font-weight="800" transform="rotate(112.5 62 28)" text-anchor="middle">₹10</text>
+                  <path d="M0,0 L70.7,70.7 A100,100 0 0,1 0,100 Z" fill="#E91E63"/>
+                  <text x="26" y="64" fill="#FFFFFF" font-size="10" font-weight="800" transform="rotate(157.5 26 64)" text-anchor="middle">₹15</text>
+                  <path d="M0,0 L0,100 A100,100 0 0,1 -70.7,70.7 Z" fill="#FFF5F8"/>
+                  <text x="-26" y="64" fill="#880E4F" font-size="10" font-weight="800" transform="rotate(202.5 -26 64)" text-anchor="middle">₹50</text>
+                  <path d="M0,0 L-70.7,70.7 A100,100 0 0,1 -100,0 Z" fill="#E91E63"/>
+                  <text x="-62" y="28" fill="#FFFFFF" font-size="9.5" font-weight="800" transform="rotate(247.5 -62 28)" text-anchor="middle">₹500</text>
+                  <path d="M0,0 L-100,0 A100,100 0 0,1 -70.7,-70.7 Z" fill="#FFF5F8"/>
+                  <text x="-62" y="-26" fill="#880E4F" font-size="9" font-weight="800" transform="rotate(292.5 -62 -26)" text-anchor="middle">₹1000</text>
+                  <path d="M0,0 L-70.7,-70.7 A100,100 0 0,1 0,-100 Z" fill="#E91E63"/>
+                  <text x="-26" y="-58" fill="#FFFFFF" font-size="9" font-weight="800" transform="rotate(337.5 -26 -58)" text-anchor="middle">₹5000</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <button type="button" id="spin-trigger-btn" onclick="spinWheel()" class="absolute w-20 h-20 rounded-full bg-gradient-to-b from-[#AD1457] to-[#6A0536] border-4 border-pink-200 shadow-xl flex flex-col items-center justify-center active:scale-90 transition-transform z-10">
+            <span class="text-sm font-black tracking-wider text-white">SPIN</span>
+            <span class="text-[10px] text-pink-200 font-semibold -mt-0.5">tap</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 text-gray-900 flex items-center justify-between shadow-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center text-lg">
+              <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div>
+              <p id="spin-count-display" class="text-xl font-black text-gray-900 leading-none">1</p>
+              <p class="text-xs text-gray-500 font-semibold mt-1">Spins left</p>
+            </div>
+          </div>
+          <button type="button" onclick="navigateTo('home')" class="pink-btn-gradient text-white text-xs font-bold px-4 py-2.5 rounded-full active:scale-95 transition-transform">
+            Buy More Plans
+          </button>
+        </div>
+
+        <p class="text-center text-[11px] text-pink-200 font-medium my-3">Tap the SPIN button in the center of the wheel to play!</p>
+
+        <div class="bg-white rounded-3xl p-5 text-gray-900 shadow-lg space-y-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900">Get more spins</h3>
+            <p class="text-[11px] text-gray-500 mt-0.5">Every successful plan purchase earns you one spin.</p>
+          </div>
+          <div class="space-y-3.5">
+            <div class="flex items-start gap-3">
+              <div class="relative w-9 h-9 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-clock text-sm"></i>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E91E63] text-white text-[9px] font-bold flex items-center justify-center">1</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-gray-900">Buy any active plan</p>
+                <p class="text-[11px] text-gray-500">Every successful purchase gives you 1 spin.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="relative w-9 h-9 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-bell text-sm"></i>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E91E63] text-white text-[9px] font-bold flex items-center justify-center">2</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-gray-900">Spin the wheel</p>
+                <p class="text-[11px] text-gray-500">Tap SPIN and let the wheel decide your prize.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="relative w-9 h-9 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-wallet text-sm"></i>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E91E63] text-white text-[9px] font-bold flex items-center justify-center">3</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-gray-900">Cash lands in your wallet</p>
+                <p class="text-[11px] text-gray-500">Winnings are added instantly and visible under Income.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-team" class="page-section hidden">
+        <div class="pink-gradient pt-5 pb-16 px-4 text-white rounded-b-[32px]">
+          <h2 class="text-center text-base font-extrabold">My Team</h2>
+          <div class="flex items-center justify-between mt-4">
+            <div>
+              <p id="team-total-members" class="text-4xl font-black">0</p>
+              <p class="text-xs text-pink-100 font-semibold mt-0.5">Members across 3 levels</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3.5 -mt-10 space-y-4">
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 grid grid-cols-3 divide-x divide-pink-100 text-center">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full pink-gradient text-white flex items-center justify-center mb-1.5">
+                <i class="fa-solid fa-arrow-down text-sm"></i>
+              </div>
+              <p id="team-recharge-total" class="text-sm font-black text-gray-900">₹0</p>
+              <p class="text-[10px] text-gray-500 font-medium">Team recharge</p>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full pink-gradient text-white flex items-center justify-center mb-1.5">
+                <i class="fa-solid fa-arrow-up text-sm"></i>
+              </div>
+              <p id="team-withdraw-total" class="text-sm font-black text-gray-900">₹0</p>
+              <p class="text-[10px] text-gray-500 font-medium">Team withdraw</p>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full pink-gradient text-white flex items-center justify-center mb-1.5">
+                <i class="fa-solid fa-user-group text-sm"></i>
+              </div>
+              <p id="team-members-box" class="text-sm font-black text-gray-900">0</p>
+              <p class="text-[10px] text-gray-500 font-medium">Team members</p>
+            </div>
+          </div>
+
+          <div class="pink-gradient rounded-3xl p-4 text-white flex items-center justify-between gap-2 shadow-md">
+            <div>
+              <h3 class="text-sm font-extrabold">Grow your team</h3>
+              <p class="text-[11px] text-pink-100 mt-0.5 leading-snug">Earn up to 40% on every plan your team buys.</p>
+              <p class="text-[10px] font-bold bg-black/20 inline-block px-2 py-0.5 rounded mt-1.5">ID: <span id="user-ref-code-badge">MB-1001</span></p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+              <button type="button" onclick="copyInviteLink()" class="bg-white text-[#E91E63] px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95">
+                <i class="fa-regular fa-copy"></i> Invite
+              </button>
+              <button type="button" onclick="shareInviteLink()" class="gold-btn-gradient text-gray-900 px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-share-nodes"></i> Share
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <h3 class="text-sm font-extrabold text-gray-900">Team levels</h3>
+            </div>
+
+            <div class="space-y-2.5">
+              <button type="button" onclick="inspectTeamLevel(1)" class="w-full text-left bg-white rounded-2xl p-3.5 card-shadow border border-pink-100 flex items-center justify-between active:scale-[0.99]">
+                <div class="flex items-center gap-3 flex-1">
+                  <div class="w-11 h-11 rounded-full pink-gradient text-white flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] font-bold leading-none">Level</span>
+                    <span class="text-sm font-black leading-tight">1</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-extrabold text-gray-900"><span id="lvl1-count">0</span> members</p>
+                      <span class="bg-[#FCE4EC] text-[#E91E63] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">40% commission</span>
+                    </div> 
+                    <div class="w-full h-1.5 bg-pink-50 rounded-full my-2 overflow-hidden">
+                      <div id="lvl1-bar" class="h-full pink-gradient rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500">
+                      <span><strong id="lvl1-active" class="text-gray-800">0</strong> active</span>
+                      <span>Recharge <strong id="lvl1-recharge" class="text-gray-800">₹0</strong></span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" onclick="inspectTeamLevel(2)" class="w-full text-left bg-white rounded-2xl p-3.5 card-shadow border border-pink-100 flex items-center justify-between active:scale-[0.99]">
+                <div class="flex items-center gap-3 flex-1">
+                  <div class="w-11 h-11 rounded-full pink-gradient text-white flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] font-bold leading-none">Level</span>
+                    <span class="text-sm font-black leading-tight">2</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-extrabold text-gray-900"><span id="lvl2-count">0</span> members</p>
+                      <span class="bg-[#FCE4EC] text-[#E91E63] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">3% commission</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-pink-50 rounded-full my-2 overflow-hidden">
+                      <div id="lvl2-bar" class="h-full pink-gradient rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500">
+                      <span><strong id="lvl2-active" class="text-gray-800">0</strong> active</span>
+                      <span>Recharge <strong id="lvl2-recharge" class="text-gray-800">₹0</strong></span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" onclick="inspectTeamLevel(3)" class="w-full text-left bg-white rounded-2xl p-3.5 card-shadow border border-pink-100 flex items-center justify-between active:scale-[0.99]">
+                <div class="flex items-center gap-3 flex-1">
+                  <div class="w-11 h-11 rounded-full pink-gradient text-white flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[9px] font-bold leading-none">Level</span>
+                    <span class="text-sm font-black leading-tight">3</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-extrabold text-gray-900"><span id="lvl3-count">0</span> members</p>
+                      <span class="bg-[#FCE4EC] text-[#E91E63] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">1% commission</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-pink-50 rounded-full my-2 overflow-hidden">
+                      <div id="lvl3-bar" class="h-full pink-gradient rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500">
+                      <span><strong id="lvl3-active" class="text-gray-800">0</strong> active</span>
+                      <span>Recharge <strong id="lvl3-recharge" class="text-gray-800">₹0</strong></span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900 mb-2 px-1">Team activity</h3>
+            <div id="team-activity-list" class="bg-white rounded-3xl p-6 card-shadow border border-pink-100 text-center">
+              <div class="w-12 h-12 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center mx-auto mb-2.5">
+                <i class="fa-solid fa-user-group"></i>
+              </div>
+              <p class="text-sm font-extrabold text-gray-900">No team activity yet</p>
+              <p class="text-xs text-gray-400 mt-1">Invite friends with your link to earn referral commissions whenever they buy a plan!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-invite" class="page-section hidden">
+        <div class="pink-gradient pt-4 pb-16 px-4 text-white rounded-b-[32px]">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <div class="text-center">
+              <h2 class="text-base font-extrabold tracking-wide">Invite &amp; Earn</h2>
+              <p class="text-[10px] text-pink-100 font-semibold">3-Tier Partner Commission Network</p>
+            </div>
+            <button type="button" onclick="shareInviteLink()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-share-nodes text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-3.5 -mt-10 space-y-4 pb-6">
+          <div class="relative rounded-3xl overflow-hidden shadow-lg h-40 bg-gradient-to-br from-[#FF80AB] via-[#E91E63] to-[#880E4F] p-4 flex flex-col justify-between text-white border-2 border-white">
+            <div class="flex items-center justify-between">
+              <span class="bg-black/30 backdrop-blur-sm text-[10px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
+                <i class="fa-solid fa-sparkles text-amber-300"></i> Earn Up to 40% Rebate
+              </span>
+              <span class="bg-white text-[#E91E63] text-[10px] font-black px-2.5 py-0.5 rounded-full">MILKBERRY</span>
+            </div>
+            <div>
+              <h3 class="text-xl font-black tracking-tight leading-none drop-shadow">SHARE &amp; INVITE</h3>
+              <p class="text-[11px] text-pink-100 font-medium mt-1">Vanilla &amp; Strawberry Partner Rewards • 3 Tiers Deep</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-1.5 rounded-2xl card-shadow border border-pink-100 grid grid-cols-3 gap-1">
+            <button type="button" id="invite-subtab-share" onclick="switchInviteSubTab('share')" class="py-2 rounded-xl text-[11px] font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1">
+              <i class="fa-solid fa-link"></i> Share Link
+            </button>
+            <button type="button" id="invite-subtab-qr" onclick="switchInviteSubTab('qr')" class="py-2 rounded-xl text-[11px] font-extrabold text-[#AD1457] flex items-center justify-center gap-1">
+              <i class="fa-solid fa-qrcode"></i> Scan QR
+            </button>
+            <button type="button" id="invite-subtab-calc" onclick="switchInviteSubTab('calc')" class="py-2 rounded-xl text-[11px] font-extrabold text-[#AD1457] flex items-center justify-center gap-1">
+              <i class="fa-solid fa-calculator"></i> Calculator
+            </button>
+          </div>
+
+          <div id="invite-panel-share" class="space-y-4">
+            <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-4">
+              <div class="bg-[#FFF5F8] border border-pink-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">YOUR REFERRAL CODE</p>
+                  <p id="invite-unique-code" class="text-lg font-black text-[#AD1457] tracking-widest mt-0.5">MB-1001</p>
+                </div>
+                <button type="button" onclick="copyReferralCode()" class="pink-btn-gradient text-white text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 shrink-0">
+                  <i class="fa-regular fa-copy"></i> Copy Code
+                </button>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                  <span class="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-link text-[#E91E63]"></i> Direct Referral Link
+                  </span>
+                  <span class="text-[10px] font-semibold text-gray-400">1-click registration</span>
+                </div>
+                <div class="bg-[#FFF5F8] border border-pink-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                  <input type="text" id="invite-direct-link" readonly class="bg-transparent text-xs font-bold text-gray-700 w-full focus:outline-none truncate" />
+                  <button type="button" onclick="copyInviteLink()" class="pink-btn-gradient text-white text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 shrink-0">
+                    <i class="fa-regular fa-copy"></i> Copy Link
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 text-center mb-2.5">INSTANT SHARE CHANNELS</p>
+                <div class="grid grid-cols-5 gap-2 text-center">
+                  <button type="button" onclick="shareToChannel('whatsapp')" class="flex flex-col items-center gap-1 active:scale-95">
+                    <div class="w-11 h-11 rounded-2xl bg-[#25D366] text-white flex items-center justify-center text-lg shadow-sm">
+                      <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-gray-700">WhatsApp</span>
+                  </button>
+                  <button type="button" onclick="shareToChannel('telegram')" class="flex flex-col items-center gap-1 active:scale-95">
+                    <div class="w-11 h-11 rounded-2xl bg-[#0088cc] text-white flex items-center justify-center text-lg shadow-sm">
+                      <i class="fa-brands fa-telegram"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-gray-700">Telegram</span>
+                  </button>
+                  <button type="button" onclick="shareToChannel('sms')" class="flex flex-col items-center gap-1 active:scale-95">
+                    <div class="w-11 h-11 rounded-2xl bg-[#FFB300] text-white flex items-center justify-center text-lg shadow-sm">
+                      <i class="fa-solid fa-comment-sms"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-gray-700">SMS</span>
+                  </button>
+                  <button type="button" onclick="shareToChannel('facebook')" class="flex flex-col items-center gap-1 active:scale-95">
+                    <div class="w-11 h-11 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center text-lg shadow-sm">
+                      <i class="fa-brands fa-facebook-f"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-gray-700">Facebook</span>
+                  </button>
+                  <button type="button" onclick="shareToChannel('more')" class="flex flex-col items-center gap-1 active:scale-95">
+                    <div class="w-11 h-11 rounded-2xl pink-gradient text-white flex items-center justify-center text-lg shadow-sm">
+                      <i class="fa-solid fa-share-nodes"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-gray-700">More</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-[#FFF5F8] border border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-gift text-[#E91E63] shrink-0"></i>
+                  <span id="viral-invite-preview" class="text-xs font-bold text-gray-800 truncate">Copy Pre-Written Viral Invite Text</span>
+                </div>
+                <button type="button" onclick="copyViralInviteText()" class="text-xs font-extrabold text-[#E91E63] shrink-0">Copy Text</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-gray-900">Commission Levels</h3>
+                <span class="bg-[#FCE4EC] text-[#AD1457] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">3 Tiers Deep</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-2xl overflow-hidden border border-pink-200 bg-[#FFF5F8]">
+                  <div class="pink-gradient text-white text-[10px] font-extrabold py-1">TIER 1</div>
+                  <div class="p-2.5">
+                    <p class="text-lg font-black text-[#AD1457]">40%</p>
+                    <p class="text-[9px] font-bold text-gray-500 uppercase">DIRECT TEAM</p>
+                    <span class="inline-block mt-1.5 bg-white text-[#E91E63] text-[9px] font-extrabold px-2 py-0.5 rounded-full border border-pink-100">Direct Joins</span>
+                  </div>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-pink-200 bg-[#FFF5F8]">
+                  <div class="pink-gradient text-white text-[10px] font-extrabold py-1">TIER 2</div>
+                  <div class="p-2.5">
+                    <p class="text-lg font-black text-[#AD1457]">3%</p>
+                    <p class="text-[9px] font-bold text-gray-500 uppercase">SUB-TEAM</p>
+                    <span class="inline-block mt-1.5 bg-white text-[#E91E63] text-[9px] font-extrabold px-2 py-0.5 rounded-full border border-pink-100">Level 1 Joins</span>
+                  </div>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-pink-200 bg-[#FFF5F8]">
+                  <div class="pink-gradient text-white text-[10px] font-extrabold py-1">TIER 3</div>
+                  <div class="p-2.5">
+                    <p class="text-lg font-black text-[#AD1457]">1%</p>
+                    <p class="text-[9px] font-bold text-gray-500 uppercase">EXTENDED TEAM</p>
+                    <span class="inline-block mt-1.5 bg-white text-[#E91E63] text-[9px] font-extrabold px-2 py-0.5 rounded-full border border-pink-100">Level 2 Joins</span>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="navigateTo('team')" class="w-full py-3.5 px-4 rounded-2xl pink-btn-gradient text-white flex items-center justify-between active:scale-[0.99] transition-transform">
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-users"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-black">My Referral Team</p>
+                    <p class="text-[10px] text-pink-100">View your registered members &amp; commission history</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-arrow-right text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="invite-panel-qr" class="hidden bg-white rounded-3xl p-5 card-shadow border border-pink-100 text-center space-y-3.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">INSTANT IN-PERSON REGISTRATION</p>
+            <h3 class="text-base font-black text-gray-900 -mt-1">Scan to Join My Network</h3>
+            <p class="text-[11px] text-gray-500 max-w-[260px] mx-auto leading-relaxed">Open phone camera or QR scanner on any mobile device to register immediately with referral benefits.</p>
+            <div class="w-52 mx-auto rounded-3xl bg-white border border-pink-100 card-shadow p-4 flex flex-col items-center justify-center">
+              <div id="real-qr-container" class="w-40 h-40 flex items-center justify-center bg-white"></div>
+              <p class="text-[11px] text-gray-500 font-semibold mt-2.5">Code: <strong id="qr-code-label" class="text-[#E91E63] tracking-wider font-black">MB-1001</strong></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="copyInviteLink()" class="py-3 rounded-2xl bg-white border border-pink-200 text-[#AD1457] text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95">
+                <i class="fa-regular fa-copy"></i> Copy Link
+              </button>
+              <button type="button" onclick="shareQrInvite()" class="py-3 rounded-2xl pink-btn-gradient text-white text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-share-nodes"></i> Share QR
+              </button>
+            </div>
+          </div>
+
+          <div id="invite-panel-calc" class="hidden bg-white rounded-3xl p-5 card-shadow border border-pink-100 space-y-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-black text-gray-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-calculator text-[#E91E63]"></i> Interactive Rebate Calculator
+                </h3>
+                <p class="text-[11px] text-gray-400 mt-0.5">Select a plan value to see your immediate earnings</p>
+              </div>
+              <span class="bg-[#FCE4EC] text-[#AD1457] text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0">Live Preview</span>
+            </div>
+
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-2">SELECT EXAMPLE PLAN PRICE:</p>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-calc-price="800" onclick="selectCalcPlanPrice(800)" class="calc-price-btn py-2.5 rounded-xl text-xs font-extrabold pink-btn-gradient text-white">₹800</button>
+                <button type="button" data-calc-price="1600" onclick="selectCalcPlanPrice(1600)" class="calc-price-btn py-2.5 rounded-xl text-xs font-extrabold bg-white border border-pink-200 text-gray-800">₹1600</button>
+                <button type="button" data-calc-price="3200" onclick="selectCalcPlanPrice(3200)" class="calc-price-btn py-2.5 rounded-xl text-xs font-extrabold bg-white border border-pink-200 text-gray-800">₹3200</button>
+                <button type="button" data-calc-price="5000" onclick="selectCalcPlanPrice(5000)" class="calc-price-btn py-2.5 rounded-xl text-xs font-extrabold bg-white border border-pink-200 text-gray-800">₹5000</button>
+              </div>
+            </div>
+
+            <div class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-gray-700 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-[#E91E63]"></span> Level 1 (40%) Direct Referral:
+                </span>
+                <span id="calc-l1-amt" class="font-extrabold text-[#E91E63]">+₹320</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-gray-700 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-[#EC407A]"></span> Level 2 (3%) Secondary:
+                </span>
+                <span id="calc-l2-amt" class="font-extrabold text-[#E91E63]">+₹24</span>
+              </div>
+              <div class="flex items-center justify-between pb-2.5 border-b border-pink-100">
+                <span class="flex items-center gap-2 text-gray-700 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-[#F48FB1]"></span> Level 3 (1%) Extended:
+                </span>
+                <span id="calc-l3-amt" class="font-extrabold text-[#E91E63]">+₹8</span>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-sm font-black text-gray-900">Total Potential Yield:</span>
+                <span id="calc-total-rebate" class="text-base font-black text-emerald-600">₹352</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-profile" class="page-section hidden">
+        <div class="pink-gradient pt-5 pb-20 px-4 text-white relative">
+          <div class="flex items-center justify-between">
+            <div class="w-9"></div>
+            <h2 class="text-base font-extrabold">Profile</h2>
+            <button type="button" onclick="openPersonalInfoModal()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-gear text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-3.5 -mt-14 space-y-4">
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100">
+            <div class="flex items-center gap-3.5 pb-4 border-b border-pink-50">
+              <div class="relative">
+                <div class="w-16 h-16 rounded-full pink-gradient p-1 shadow-md">
+                  <div class="w-full h-full rounded-full bg-[#FFF5F8] flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-ice-cream text-[#E91E63] text-2xl"></i>
+                  </div>
+                </div>
+                <button type="button" onclick="openPersonalInfoModal()" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full pink-gradient text-white text-[10px] flex items-center justify-center border-2 border-white">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </div>
+
+              <div>
+                <div class="inline-flex items-center gap-2 bg-[#FFF5F8] border border-pink-100 px-3 py-1 rounded-full">
+                  <span id="prof-masked-phone" class="text-sm font-black text-gray-900">987***3210</span>
+                  <i class="fa-solid fa-circle-check text-[#E91E63] text-xs"></i>
+                  <button type="button" onclick="copyUserPhone()" class="text-gray-400 hover:text-[#E91E63]">
+                    <i class="fa-regular fa-copy text-xs"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 mt-2">
+                  <span id="prof-vip-badge" class="pink-btn-gradient text-white text-[10px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1">
+                    <i class="fa-solid fa-crown text-amber-300"></i> VIP0
+                  </span>
+                  <span id="prof-user-name" class="text-xs font-bold text-gray-600">Member</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 divide-x divide-pink-100 pt-4 text-center">
+              <div>
+                <p id="prof-avail-bal" class="text-base font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Available Balance</p>
+              </div>
+              <div>
+                <p id="prof-recharge-bal" class="text-base font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Recharge Balance</p>
+              </div>
+              <div>
+                <p id="prof-total-income" class="text-base font-black text-gray-900">₹0</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Total Income</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 grid grid-cols-4 gap-2 text-center">
+            <button type="button" onclick="navigateTo('recharge')" class="flex flex-col items-center active:scale-95 transition-transform">
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center text-lg shadow-sm mb-1.5">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800">Recharge</span>
+            </button>
+
+            <button type="button" onclick="navigateTo('withdraw')" class="flex flex-col items-center active:scale-95 transition-transform">
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center text-lg shadow-sm mb-1.5">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800">Withdraw</span>
+            </button>
+
+            <button type="button" onclick="downloadApkNotice()" class="flex flex-col items-center active:scale-95 transition-transform">
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center text-lg shadow-sm mb-1.5">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800">APK</span>
+            </button>
+
+            <button type="button" onclick="navigateTo('bank')" class="flex flex-col items-center active:scale-95 transition-transform">
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center text-lg shadow-sm mb-1.5">
+                <i class="fa-solid fa-credit-card"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800">Bank Card</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-1">
+            <h3 class="text-sm font-black text-gray-900 px-1 pb-2 border-b-2 border-[#E91E63] inline-block">More services</h3>
+            <div class="divide-y divide-pink-50">
+              <button type="button" onclick="openPersonalInfoModal()" class="w-full py-3.5 px-1 flex items-center justify-between text-left active:bg-pink-50/50 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center">
+                    <i class="fa-solid fa-id-card text-sm"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-gray-800">Personal Information</span>
+                </div>
+                <i class="fa-solid fa-caret-right text-sm text-gray-400"></i>
+              </button>
+
+              <button type="button" onclick="openIncomeDetailsModal('all')" class="w-full py-3.5 px-1 flex items-center justify-between text-left active:bg-pink-50/50 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center">
+                    <i class="fa-solid fa-list-check text-sm"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-gray-800">Balance Details</span>
+                </div>
+                <i class="fa-solid fa-caret-right text-sm text-gray-400"></i>
+              </button>
+
+              <button type="button" onclick="openWithdrawalDetailsModal()" class="w-full py-3.5 px-1 flex items-center justify-between text-left active:bg-pink-50/50 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center">
+                    <i class="fa-solid fa-briefcase text-sm"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-gray-800">Withdrawal Details</span>
+                </div>
+                <i class="fa-solid fa-caret-right text-sm text-gray-400"></i>
+              </button>
+
+              <button type="button" onclick="openNotificationCenterModal()" class="w-full py-3.5 px-1 flex items-center justify-between text-left active:bg-pink-50/50 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center">
+                    <i class="fa-solid fa-bell text-sm"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-gray-800">Notification Center</span>
+                </div>
+                <i class="fa-solid fa-caret-right text-sm text-gray-400"></i>
+              </button>
+
+              <button type="button" onclick="handleLogout()" class="w-full py-3.5 px-1 flex items-center justify-between text-left active:bg-red-50/60 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
+                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-red-600">Logout</span>
+                </div>
+                <i class="fa-solid fa-caret-right text-sm text-red-300"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-recharge" class="page-section hidden pb-6">
+        <div class="pink-gradient pt-4 pb-8 px-4 text-white rounded-b-[32px] text-center">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <h2 class="text-base font-extrabold tracking-wide">Recharge</h2>
+            <div class="w-9"></div>
+          </div>
+          <p id="rech-hero-bal" class="text-3xl font-black mt-4 leading-none">₹0.00</p>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-pink-100 mt-1.5">AVAILABLE WALLET BALANCE</p>
+        </div>
+
+        <div class="px-3.5 mt-3 space-y-4">
+          <div class="bg-white p-1.5 rounded-full card-shadow border border-pink-100 grid grid-cols-2 gap-1">
+            <button type="button" class="py-2.5 px-4 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-credit-card"></i>
+              <span>Recharge</span>
+            </button>
+            <button type="button" onclick="navigateTo('withdraw')" class="py-2.5 px-4 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Withdraw</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-gray-900">Enter amount</span>
+              <span class="text-[11px] text-gray-400 font-medium">Tap a quick amount below</span>
+            </div>
+
+            <div class="relative bg-[#FFF5F8] border border-pink-200 rounded-2xl px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2 w-full">
+                <span class="text-xl font-black text-gray-900">₹</span>
+                <input type="number" id="recharge-amount-input" value="800" min="100" max="100000" oninput="syncContinueRechargeButton()" class="w-full bg-transparent text-xl font-black text-gray-900 focus:outline-none" />
+              </div>
+              <button type="button" onclick="clearRechargeInput()" class="w-7 h-7 rounded-full bg-pink-100 text-[#AD1457] flex items-center justify-center text-xs font-bold shrink-0 active:scale-90">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <p class="text-[11px] text-gray-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-info text-[#E91E63]"></i>
+              <span>Instant SunPay checkout • Minimum ₹100 • Maximum ₹100,000</span>
+            </p>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-rech-preset="500" onclick="selectRechargeAmount(500)" class="rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95">₹500</button>
+              <button type="button" data-rech-preset="800" onclick="selectRechargeAmount(800)" class="rech-preset-btn py-2.5 rounded-2xl text-xs font-extrabold pink-btn-gradient text-white active:scale-95">₹800</button>
+              <button type="button" data-rech-preset="1600" onclick="selectRechargeAmount(1600)" class="rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95">₹1,600</button>
+              <button type="button" data-rech-preset="3200" onclick="selectRechargeAmount(3200)" class="rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95">₹3,200</button>
+              <button type="button" data-rech-preset="5000" onclick="selectRechargeAmount(5000)" class="rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95">₹5,000</button>
+              <button type="button" data-rech-preset="10000" onclick="selectRechargeAmount(10000)" class="rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95">₹10,000</button>
+            </div>
+
+            <button type="button" id="btn-do-recharge" onclick="processRecharge()" class="w-full py-3.5 px-4 rounded-2xl pink-btn-gradient text-white font-extrabold text-sm flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform">
+              <span id="btn-do-recharge-label">Continue ₹800</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-3">
+            <h3 class="text-xs font-black text-gray-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center text-xs"><i class="fa-solid fa-receipt"></i></span>
+              How it works
+            </h3>
+            <div class="space-y-2.5 text-xs text-gray-600">
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+                <span>Select amount and tap Continue to open SunPay payment gateway.</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+                <span>Complete UPI / payment on the SunPay checkout screen.</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+                <span>Webhook confirms payment and credits your Recharge Balance automatically.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-black text-gray-900 flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-[#E91E63]"></i> Recent Deposit Requests
+              </h3>
+              <span class="text-[10px] font-bold text-gray-400">Latest 5</span>
+            </div>
+            <div id="recent-deposit-requests-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-withdraw" class="page-section hidden pb-6">
+        <div class="pink-gradient pt-4 pb-16 px-4 text-white rounded-b-[32px]">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center active:scale-90">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <h2 class="text-base font-extrabold tracking-wide">Withdraw Funds</h2>
+            <div class="w-9"></div>
+          </div>
+        </div>
+
+        <div class="px-3.5 -mt-10 space-y-4">
+          <div class="pink-gradient rounded-3xl p-5 text-white shadow-lg border border-white/20">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-pink-100">WITHDRAWABLE BALANCE</p>
+              <span class="bg-white/20 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Instant</span>
+            </div>
+            <p id="wd-avail-bal" class="text-3xl font-black mt-1.5">₹0.00</p>
+          </div>
+
+          <div id="wd-vip-lock-card" class="bg-gradient-to-r from-[#880E4F] via-[#AD1457] to-[#E91E63] rounded-3xl p-4 text-white shadow-md border border-amber-300/50 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-400 text-gray-900 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <div>
+                <p class="text-xs font-black tracking-wide text-amber-200"><i class="fa-solid fa-lock"></i> VIP WITHDRAWAL SECURITY LOCK</p>
+                <p class="text-[11px] text-pink-100 mt-0.5 leading-snug">A VIP Pass is required to withdraw. Recharge ₹800 via SunPay to unlock withdrawals.</p>
+              </div>
+            </div>
+            <button type="button" onclick="openVipSecurityLockModal()" class="w-full py-2.5 px-4 rounded-2xl gold-btn-gradient text-gray-900 font-black text-xs flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform">
+              <i class="fa-solid fa-crown shrink-0"></i>
+              <span>Purchase VIP Priority Pass (₹800)</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-black text-gray-900 uppercase tracking-wider">Payout Method</h3>
+              <button type="button" onclick="navigateTo('bank')" class="text-[11px] font-extrabold text-[#E91E63] flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> Add / Update Details
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 bg-[#FCE4EC] p-1 rounded-full gap-1">
+              <button type="button" id="wd-method-bank" onclick="switchWithdrawMethod('bank')" class="py-2 px-3 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-building-columns"></i> Bank Account
+              </button>
+              <button type="button" id="wd-method-upi" onclick="switchWithdrawMethod('upi')" class="py-2 px-3 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-mobile-screen"></i> UPI ID
+              </button>
+            </div>
+
+            <div id="wd-linked-account-box" class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-4 text-center"></div>
+
+            <div id="wd-inline-upi-form" class="hidden bg-[#FFF5F8] border border-pink-200 rounded-2xl p-3.5 space-y-2.5 text-left">
+              <p class="text-[11px] font-extrabold text-[#AD1457]">Bind UPI ID (Name &amp; UPI ID Only)</p>
+              <input type="text" id="wd-quick-upi-name" placeholder="Enter your real name" class="w-full px-3.5 py-2.5 bg-white border border-pink-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#E91E63]" />
+              <input type="text" id="wd-quick-upi-id" placeholder="e.g. yourname@okaxis" class="w-full px-3.5 py-2.5 bg-white border border-pink-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#E91E63]" />
+              <button type="button" onclick="saveQuickUpiFromWithdraw()" class="w-full py-2.5 rounded-xl pink-btn-gradient text-white text-xs font-extrabold">
+                Save UPI ID
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-gray-800 mb-1.5">Withdrawal Amount (₹ INR)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-black text-[#E91E63]">₹</span>
+                <input type="number" id="wd-amount-input" min="100" max="50000" placeholder="Enter withdrawal amount" class="w-full pl-8 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-bold focus:outline-none focus:border-[#E91E63]" />
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-gray-500 mt-1.5 px-1">
+                <span>Min: ₹100.00 • Max: ₹50,000.00</span>
+                <button type="button" onclick="setWithdrawAll()" class="font-extrabold text-[#E91E63]">Withdraw All</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-gray-800 mb-1.5">Withdrawal Password</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E91E63]"><i class="fa-solid fa-key text-xs"></i></span>
+                <input type="password" id="wd-pin-input" maxlength="6" placeholder="Enter your withdrawal security password" class="w-full pl-10 pr-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+              </div>
+            </div>
+
+            <button type="button" id="wd-submit-btn" onclick="processWithdrawal()" class="w-full py-3.5 px-4 rounded-2xl gold-btn-gradient text-gray-900 font-black text-xs flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform">
+              <span id="wd-submit-label" class="whitespace-nowrap">Unlock Withdrawals (Purchase VIP Pass ₹800)</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-2">
+            <h3 class="text-xs font-black text-gray-900">Withdrawal Request History</h3>
+            <div id="wd-history-list" class="text-center py-4 text-xs text-gray-400">No withdrawal requests found.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-bank" class="page-section hidden">
+        <div class="pink-gradient pt-4 pb-16 px-4 text-white">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('profile')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <h2 class="text-base font-extrabold">Payout Details</h2>
+            <div class="w-9"></div>
+          </div>
+        </div>
+
+        <div class="px-4 -mt-10">
+          <div class="bg-white rounded-3xl p-5 card-shadow border border-pink-100 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full pink-gradient text-white flex items-center justify-center text-lg">
+                <i class="fa-solid fa-building-columns"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-gray-900">Update your details</h3>
+                <p id="bank-page-subtitle" class="text-[11px] text-gray-500">Bank account for withdrawals</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 bg-[#FCE4EC] p-1 rounded-full">
+              <button type="button" id="payout-tab-bank" onclick="switchPayoutTab('bank')" class="py-2 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-building-columns"></i> Bank Account
+              </button>
+              <button type="button" id="payout-tab-upi" onclick="switchPayoutTab('upi')" class="py-2 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-mobile-screen"></i> UPI ID
+              </button>
+            </div>
+
+            <div id="payout-fields-bank" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-800 mb-1">Real Name</label>
+                <input type="text" id="bank-real-name" placeholder="Enter your real name" class="w-full px-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-800 mb-1">IFSC Code</label>
+                <input type="text" id="bank-ifsc" placeholder="e.g. HDFC0001234" class="w-full px-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium uppercase focus:outline-none focus:border-[#E91E63]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-800 mb-1">Account Number</label>
+                <input type="text" id="bank-acc-num" placeholder="Enter account number" class="w-full px-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+              </div>
+            </div>
+
+            <div id="payout-fields-upi" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-800 mb-1">Real Name</label>
+                <input type="text" id="upi-real-name" placeholder="Enter your real name" class="w-full px-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-800 mb-1">UPI ID</label>
+                <input type="text" id="bank-upi-id" placeholder="e.g. yourname@okaxis" class="w-full px-4 py-3 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-[#E91E63]" />
+              </div>
+            </div>
+
+            <button type="button" onclick="saveBankDetails()" class="w-full py-3.5 px-4 rounded-full pink-btn-gradient text-white font-extrabold text-sm flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform">
+              <i class="fa-solid fa-check-circle shrink-0"></i>
+              <span>Update Details</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="floating-support-wrapper" class="fixed bottom-20 right-4 z-40 flex flex-col items-end">
+        <div id="support-popover-card" class="hidden mb-3 w-[300px] bg-white rounded-3xl p-4 shadow-2xl border border-pink-100 space-y-3 transition-all">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <h4 class="text-sm font-black text-[#AD1457]">24/7 Customer Support</h4>
+            </div>
+            <button type="button" onclick="toggleSupportWidget(false)" class="w-6 h-6 rounded-full text-gray-400 hover:text-gray-700 flex items-center justify-center">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            Reach our customer support team for inquiries, deposit help, or plan assistance.
+          </p>
+          <button type="button" onclick="openTelegramSupport()" class="w-full py-3 px-4 rounded-2xl bg-[#0088cc] hover:bg-[#0077b5] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform">
+            <i class="fa-brands fa-telegram text-base"></i>
+            <span>Open Telegram Support</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleSupportWidget()" aria-label="24/7 Customer Support" class="relative w-[52px] h-[52px] rounded-full pink-gradient text-white shadow-xl border-2 border-white flex items-center justify-center active:scale-90 transition-transform">
+          <i class="fa-regular fa-message text-lg"></i>
+          <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+        </button>
+      </div>
+
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-pink-100 px-2 py-2 flex items-center justify-around z-40 shadow-[0_-6px_20px_rgba(233,30,99,0.08)]">
+        <button type="button" onclick="navigateTo('home')" id="nav-home" class="nav-item flex flex-col items-center gap-1 text-[#E91E63] w-16">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[10px] font-extrabold">Home</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('income')" id="nav-income" class="nav-item flex flex-col items-center gap-1 text-gray-400 w-16">
+          <i class="fa-solid fa-wallet text-lg"></i>
+          <span class="text-[10px] font-bold">Income</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('spin')" id="nav-spin" class="nav-item relative -mt-7 flex flex-col items-center w-16">
+          <div class="w-14 h-14 rounded-full bg-white p-1 shadow-[0_4px_15px_rgba(233,30,99,0.35)] border border-pink-100">
+            <div class="w-full h-full rounded-full pink-gradient flex items-center justify-center text-white">
+              <i class="fa-solid fa-dharmachakra text-2xl animate-spin" style="animation-duration: 12s;"></i>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold text-[#E91E63] mt-1">Spin</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('team')" id="nav-team" class="nav-item flex flex-col items-center gap-1 text-gray-400 w-16">
+          <i class="fa-solid fa-user-group text-lg"></i>
+          <span class="text-[10px] font-bold">Team</span>
+        </button>
+
+        <button type="button" onclick="navigateTo('profile')" id="nav-profile" class="nav-item flex flex-col items-center gap-1 text-gray-400 w-16">
+          <i class="fa-solid fa-user text-lg"></i>
+          <span class="text-[10px] font-bold">Profile</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="income-details-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[400px] rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="p-4 flex items-center justify-between border-b border-pink-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900">Income Details</h3>
+            <p class="text-[10px] text-gray-400">Live source &amp; breakdown tracker</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeIncomeDetailsModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 no-scrollbar">
+        <div class="pink-gradient rounded-2xl p-4 text-white flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-pink-100">TOTAL ACCUMULATED INCOME</p>
+            <p id="modal-total-income" class="text-2xl font-black mt-0.5">₹0.00</p>
+          </div>
+          <div class="text-right">
+            <span class="bg-white/20 text-[10px] font-bold px-2.5 py-0.5 rounded-full">VERIFIED</span>
+            <p id="modal-avail-bal" class="text-[11px] text-pink-100 mt-1.5 font-semibold">Avail: ₹0.00</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold text-gray-800 uppercase">INCOME BY CATEGORY</span>
+            <span class="text-[10px] text-gray-400">Tap to filter</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <button type="button" onclick="filterLedger('yield')" class="p-2.5 rounded-2xl border border-pink-100 bg-white">
+              <i class="fa-solid fa-bolt text-[#E91E63] text-sm"></i>
+              <p class="text-[11px] font-extrabold text-gray-900 mt-1">Daily Yield</p>
+              <p id="cat-yield-sum" class="text-[11px] font-black text-[#E91E63] mt-1">₹0.00</p>
+            </button>
+            <button type="button" onclick="filterLedger('recharge')" class="p-2.5 rounded-2xl border border-pink-100 bg-white">
+              <i class="fa-solid fa-credit-card text-[#E91E63] text-sm"></i>
+              <p class="text-[11px] font-extrabold text-gray-900 mt-1">Recharge</p>
+              <p id="cat-recharge-sum" class="text-[11px] font-black text-[#E91E63] mt-1">₹0.00</p>
+            </button>
+            <button type="button" onclick="filterLedger('rebate')" class="p-2.5 rounded-2xl border border-pink-100 bg-white">
+              <i class="fa-solid fa-users text-[#E91E63] text-sm"></i>
+              <p class="text-[11px] font-extrabold text-gray-900 mt-1">Rebates</p>
+              <p id="cat-rebate-sum" class="text-[11px] font-black text-[#E91E63] mt-1">₹0.00</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="filterLedger('all')" id="pill-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold pink-btn-gradient text-white">All Sources</button>
+          <button type="button" onclick="filterLedger('yield')" id="pill-yield" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Yields</button>
+          <button type="button" onclick="filterLedger('recharge')" id="pill-recharge" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Recharge</button>
+          <button type="button" onclick="filterLedger('rebate')" id="pill-rebate" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Rebates</button>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-extrabold text-gray-500 uppercase mb-2">LIVE SOURCE FEED (<span id="ledger-count">0</span>)</p>
+          <div id="ledger-feed-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 border-t border-pink-50 flex items-center justify-between bg-[#FFF5F8]">
+        <button type="button" onclick="closeIncomeDetailsModal(); navigateTo('income');" class="text-xs font-extrabold text-[#E91E63]">My Portfolio →</button>
+        <button type="button" onclick="closeIncomeDetailsModal()" class="pink-btn-gradient text-white text-xs font-bold px-5 py-2 rounded-full">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="personal-info-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Personal Information</h3>
+        <button type="button" onclick="document.getElementById('personal-info-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="bg-[#FFF5F8] p-3 rounded-2xl flex justify-between">
+          <span class="text-gray-500 font-semibold">Customer ID</span>
+          <span id="info-cid" class="font-extrabold text-[#AD1457]">MB-1001</span>
+        </div>
+        <div class="bg-[#FFF5F8] p-3 rounded-2xl flex justify-between">
+          <span class="text-gray-500 font-semibold">Name</span>
+          <span id="info-name" class="font-extrabold text-gray-900">-</span>
+        </div>
+        <div class="bg-[#FFF5F8] p-3 rounded-2xl flex justify-between">
+          <span class="text-gray-500 font-semibold">Mobile Number</span>
+          <span id="info-phone" class="font-extrabold text-gray-900">-</span>
+        </div>
+        <div class="bg-[#FFF5F8] p-3 rounded-2xl flex justify-between">
+          <span class="text-gray-500 font-semibold">VIP Tier</span>
+          <span id="info-vip" class="font-extrabold text-[#E91E63]">VIP0</span>
+        </div>
+        <div class="bg-[#FFF5F8] p-3 rounded-2xl flex justify-between">
+          <span class="text-gray-500 font-semibold">Referral Code</span>
+          <span id="info-ref" class="font-extrabold text-gray-900">-</span>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('personal-info-modal').classList.add('hidden')" class="w-full py-3 rounded-full pink-btn-gradient text-white font-bold text-xs">Done</button>
+    </div>
+  </div>
+
+  <div id="confirm-plan-purchase-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-[55] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] rounded-3xl p-5 shadow-2xl border border-pink-100 space-y-3.5 relative">
+      <button type="button" onclick="closeConfirmPlanPurchaseModal()" class="w-8 h-8 rounded-full text-gray-400 hover:text-gray-700 flex items-center justify-center absolute top-4 right-4">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+
+      <div class="flex flex-col items-center text-center pt-1">
+        <div class="w-12 h-12 rounded-2xl bg-[#FCE4EC] text-[#AD1457] flex items-center justify-center text-xl mb-2.5">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-base font-black text-gray-900">Confirm Plan Purchase</h3>
+      </div>
+
+      <div class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-semibold text-gray-500">Wallet Coin Balance:</p>
+          <p id="cpp-wallet-bal" class="text-base font-black text-gray-900 mt-0.5">₹0.00</p>
+        </div>
+        <span id="cpp-coin-status-badge" class="bg-red-50 text-red-600 border border-red-100 text-[10px] font-extrabold px-2.5 py-1 rounded-full">Low Coins</span>
+      </div>
+
+      <div id="cpp-insufficient-notice" class="bg-red-50 border border-red-100 rounded-2xl p-3 text-[11px] text-red-700 font-medium leading-relaxed">
+        Insufficient wallet coins. You need <strong id="cpp-need-price">₹800</strong>, but have <strong id="cpp-have-bal">₹0.00</strong>. Please recharge your wallet coins to buy this plan.
+      </div>
+
+      <div class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-gray-500 font-medium">Selected Tier:</span>
+          <span id="cpp-selected-tier" class="font-extrabold text-gray-900 text-right">Plan</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-gray-500 font-medium">Purchase Price:</span>
+          <span id="cpp-purchase-price" class="font-extrabold text-[#AD1457]">₹800</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-gray-500 font-medium">Daily Income Reward:</span>
+          <span id="cpp-daily-reward" class="font-extrabold text-emerald-600">+₹3,693 / day</span>
+        </div>
+        <div class="flex items-center justify-between pb-2 border-b border-pink-100">
+          <span class="text-gray-500 font-medium">Plan Duration:</span>
+          <span id="cpp-duration" class="font-extrabold text-gray-900">1 Days</span>
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="font-extrabold text-gray-900">Total Collectable:</span>
+          <span id="cpp-total-collectable" class="text-sm font-black text-[#AD1457]">₹3,693</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button type="button" onclick="closeConfirmPlanPurchaseModal()" class="px-5 py-3 rounded-2xl bg-[#FCE4EC] text-[#AD1457] font-extrabold text-xs shrink-0 active:scale-95">
+          Cancel
+        </button>
+        <button type="button" id="cpp-action-btn" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform whitespace-nowrap">
+          <span id="cpp-action-label">Recharge Coins Now</span>
+          <i class="fa-solid fa-arrow-right text-[11px]"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vip-security-lock-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-[2px] z-[58] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[375px] rounded-[28px] overflow-hidden shadow-2xl border-2 border-amber-300 relative">
+      <div class="pink-gradient pt-5 pb-6 px-5 text-center text-white relative">
+        <button type="button" onclick="closeVipSecurityLockModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center absolute top-3.5 right-3.5 active:scale-90">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+        <div class="w-12 h-12 mx-auto rounded-2xl gold-btn-gradient text-[#4A072B] flex items-center justify-center text-xl shadow-lg mb-2.5">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <h3 class="text-base font-black tracking-tight text-amber-200">VIP Withdrawal Security Lock</h3>
+        <p class="text-[11px] text-pink-100 mt-1 leading-snug">A VIP Pass is required to withdraw. Purchase your VIP Pass to unlock withdrawals.</p>
+      </div>
+
+      <div class="p-4 space-y-3 bg-[#FFF5F8]">
+        <div class="bg-[#FCE4EC]/80 border border-amber-300 rounded-2xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-[9px] font-black uppercase tracking-wider text-[#AD1457]">EXCLUSIVE PASS</p>
+            <p class="text-xs font-extrabold text-gray-900 mt-0.5">VIP Priority Pass</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-gray-400 line-through font-semibold">₹1600</p>
+            <p class="text-lg font-black text-[#880E4F] leading-none">₹800</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-pink-100 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500 font-semibold">Your Recharge Balance:</span>
+            <span id="vsl-avail-bal" class="font-black text-gray-900">₹0.00</span>
+          </div>
+          <div id="vsl-short-banner" class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] font-bold text-amber-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+            <span id="vsl-short-text">Short by ₹800.00. Recharge required.</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 px-1 text-[11px] text-gray-700 font-medium">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-xs shrink-0"></i>
+            <span>Instant unlock for all current and future withdrawals</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-xs shrink-0"></i>
+            <span>Dedicated priority queue in admin approval desk</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-xs shrink-0"></i>
+            <span>Permanent VIP Golden Verification badge</span>
+          </div>
+        </div>
+
+        <div class="pt-1 space-y-2">
+          <button type="button" onclick="goTo800RechargeToUnlock()" class="w-full py-3.5 px-4 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform whitespace-nowrap">
+            <i class="fa-solid fa-bolt text-amber-300 shrink-0"></i>
+            <span>Recharge Wallet via SunPay &amp; Unlock Pass</span>
+          </button>
+          <button type="button" onclick="closeVipSecurityLockModal()" class="w-full py-1.5 text-[11px] font-bold text-gray-400 hover:text-gray-600">
+            I'll do this later
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="action-success-modal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[360px] rounded-3xl p-6 text-center shadow-2xl border border-pink-100 space-y-4">
+      <div class="w-16 h-16 rounded-full pink-gradient text-white flex items-center justify-center mx-auto text-3xl shadow-lg">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <span id="success-modal-badge" class="bg-[#FCE4EC] text-[#E91E63] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">CONFIRMED</span>
+        <h3 id="success-modal-title" class="text-lg font-black text-gray-900 mt-2">Success!</h3>
+        <p id="success-modal-desc" class="text-xs text-gray-500 mt-1">Your account has been updated.</p>
+      </div>
+      <div id="success-modal-details" class="bg-[#FFF5F8] rounded-2xl p-3.5 border border-pink-100 text-xs space-y-2 text-left"></div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="success-modal-secondary-btn" onclick="closeSuccessModal()" class="py-3 rounded-full bg-[#FCE4EC] text-[#AD1457] font-extrabold text-xs">
+          View Details
+        </button>
+        <button type="button" onclick="closeSuccessModal()" class="py-3 rounded-full pink-btn-gradient text-white font-extrabold text-xs">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCduoX0xyDUHiRnZAniibMKyTSGnXXBPUY",
+      authDomain: "milkberry007x.firebaseapp.com",
+      projectId: "milkberry007x",
+      storageBucket: "milkberry007x.firebasestorage.app",
+      messagingSenderId: "541547241346",
+      appId: "1:541547241346:web:b939726acc34443726799b"
+    };
+
+    const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    const db = fbApp.firestore();
+
+    const USERS_STORAGE_KEY = 'milkberry_customers_v2';
+    const SESSION_PHONE_KEY = 'milkberry_session_phone_v2';
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const TELEGRAM_SUPPORT_URL = 'https://t.me/milkberry_customersupport/?text=*NEED_HELP';
+
+    const PLANS_DATA = {
+      normal: [
+        {
+          id: 'norm_1day_500',
+          name: 'Berry Mini Cup - 1 Day',
+          price: 500,
+          daily: 2150,
+          total: 2150,
+          days: 1,
+          limit: 10,
+          badge: '1 DAY STARTER',
+          flavor: 'Strawberry & Vanilla Cup'
+        },
+        {
+          id: 'norm_1day_800',
+          name: 'Vanilla Scoop Pack - 1 Day',
+          price: 800,
+          daily: 3693,
+          total: 3693,
+          days: 1,
+          limit: 10,
+          badge: '1 DAY SPECIAL',
+          flavor: 'Vanilla & Berry Scoop'
+        },
+        {
+          id: 'norm_3day_1600',
+          name: 'Strawberry Swirl Pack - 3 Days',
+          price: 1600,
+          daily: 1450,
+          total: 4350,
+          days: 3,
+          limit: 10,
+          badge: '3 DAYS PACK',
+          flavor: 'Creamy Strawberry Swirl'
+        },
+        {
+          id: 'norm_7day_3200',
+          name: 'Milkberry Sundae Pack - 7 Days',
+          price: 3200,
+          daily: 1250,
+          total: 8750,
+          days: 7,
+          limit: 10,
+          badge: '7 DAYS PACK',
+          flavor: 'Vanilla Bean & Berry'
+        }
+      ],
+      vip: [
+        {
+          id: 'vip_5000',
+          name: 'VIP Creamy Gallon - 1 Day',
+          price: 5000,
+          daily: 11000,
+          total: 11000,
+          days: 1,
+          limit: 5,
+          badge: 'VIP PRIORITY',
+          flavor: '5L Milkberry Ice Cream'
+        },
+        {
+          id: 'vip_10000',
+          name: 'VIP Royal Parlour - 3 Days',
+          price: 10000,
+          daily: 11667,
+          total: 35000,
+          days: 3,
+          limit: 5,
+          badge: 'VIP ELITE',
+          flavor: 'Royal Berry Sundae Tub'
+        }
+      ]
+    };
+
+    let currentCustomer = null;
+    let currentPlanCategory = 'normal';
+    let currentWithdrawMethod = 'bank';
+    let currentPayoutTab = 'bank';
+    let isSpinning = false;
+    let wheelRotation = 0;
+    let centerRewardIdx = 0;
+    let selectedCalcPrice = 800;
+
+    const CENTER_REWARDS = [
+      { user: 'User 96****62', badge: 'REWARD', text: 'won ₹250 on Lucky Wheel' },
+      { user: 'User 85****77', badge: 'REWARD', text: 'won ₹500 on Lucky Wheel' },
+      { user: 'User 91****24', badge: 'PLAN', text: 'activated Vanilla Scoop Pack (₹800)' },
+      { user: 'User 78****53', badge: 'VIP', text: 'activated VIP Creamy Gallon (₹5,000)' }
+    ];
+
+    function cycleCenterRewardPopup() {
+      const popup = document.getElementById('center-reward-popup');
+      const homeActive = document.getElementById('page-home') && !document.getElementById('page-home').classList.contains('hidden');
+      if (!popup || !currentCustomer || !homeActive) {
+        if (popup) popup.classList.add('opacity-0', 'translate-y-2');
+        return;
+      }
+      const item = CENTER_REWARDS[centerRewardIdx % CENTER_REWARDS.length];
+      centerRewardIdx++;
+      document.getElementById('center-reward-user').textContent = item.user;
+      document.getElementById('center-reward-badge').textContent = item.badge;
+      document.getElementById('center-reward-text').textContent = item.text;
+
+      popup.classList.remove('opacity-0', 'translate-y-2');
+      setTimeout(() => {
+        popup.classList.add('opacity-0', 'translate-y-2');
+      }, 3500);
+    }
+
+    setInterval(cycleCenterRewardPopup, 5000);
+    setTimeout(cycleCenterRewardPopup, 900);
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-[#AD1457]' : 'bg-gray-900';
+      const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-ice-cream';
+      toast.className = `${bgClass} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-[-10px]`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function getAllCustomersMap() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.error('Error reading customers storage:', err);
+        return {};
+      }
+    }
+
+    function normalizeCustomerRecord(row, fallback = {}) {
+      return {
+        customerId: row.customer_id || fallback.customerId || 'MB-1001',
+        name: row.name || fallback.name || 'Member',
+        phone: String(row.phone || fallback.phone || ''),
+        password: row.password || fallback.password || '',
+        withdrawalPin: row.withdrawal_pin || fallback.withdrawalPin || '1234',
+        referralCode: row.referral_code || row.customer_id || fallback.referralCode || 'MB-1001',
+        invitedBy: row.invited_by || fallback.invitedBy || '',
+        uplinePhone: row.upline_phone || fallback.uplinePhone || '',
+        vipLevel: Number(row.vip_level ?? fallback.vipLevel ?? 0),
+        hasVipPass: Boolean(row.has_vip_pass ?? fallback.hasVipPass ?? false),
+        pendingVipUnlock800: Boolean(row.pending_vip_unlock ?? fallback.pendingVipUnlock800 ?? false),
+        activeBalance: Number(row.withdrawable_balance ?? row.active_balance ?? fallback.activeBalance ?? 0),
+        rechargeBalance: Number(row.recharge_balance ?? fallback.rechargeBalance ?? 0),
+        totalIncome: Number(row.total_income ?? fallback.totalIncome ?? 0),
+        totalInvested: Number(row.total_invested ?? fallback.totalInvested ?? 0),
+        spinsLeft: Number(row.spins_left ?? fallback.spinsLeft ?? 1),
+        activePackages: Array.isArray(row.active_packages) ? row.active_packages : (fallback.activePackages || []),
+        ledger: Array.isArray(row.ledger) ? row.ledger : (fallback.ledger || []),
+        withdrawals: Array.isArray(row.withdrawals) ? row.withdrawals : (fallback.withdrawals || []),
+        teamRechargeTotal: Number(row.team_recharge_total ?? fallback.teamRechargeTotal ?? 0),
+        teamActivity: Array.isArray(row.team_activity) ? row.team_activity : (fallback.teamActivity || []),
+        bankDetails: (row.bank_details && typeof row.bank_details === 'object') ? row.bank_details : (fallback.bankDetails || {
+          realName: row.name || fallback.name || '',
+          ifsc: '',
+          accountNumber: '',
+          upiName: row.name || fallback.name || '',
+          upiId: ''
+        }),
+        createdAt: row.created_at?.toMillis ? row.created_at.toMillis() : (row.created_at || fallback.createdAt || Date.now())
+      };
+    }
+
+    async function generateNextMbId() {
+      try {
+        const snap = await db.collection('customers').get();
+        let maxNum = 1000;
+        snap.forEach((doc) => {
+          const data = doc.data() || {};
+          const candidate = String(data.customer_id || doc.id || '');
+          const match = candidate.match(/^MB-(\d+)$/i);
+          if (match) {
+            const n = parseInt(match[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        });
+        return `MB-${maxNum + 1}`;
+      } catch (_) {
+        return `MB-${Math.floor(1001 + Math.random() * 8999)}`;
+      }
+    }
+
+    async function syncCustomerToFirestore(cust) {
+      if (!cust || !cust.customerId) return;
+      try {
+        const payload = {
+          customer_id: cust.customerId,
+          name: cust.name,
+          phone: cust.phone,
+          password: cust.password,
+          withdrawal_pin: cust.withdrawalPin,
+          referral_code: cust.referralCode || cust.customerId,
+          invited_by: cust.invitedBy || '',
+          upline_phone: cust.uplinePhone || '',
+          vip_level: Number(cust.vipLevel || 0),
+          has_vip_pass: Boolean(cust.hasVipPass),
+          pending_vip_unlock: Boolean(cust.pendingVipUnlock800),
+          recharge_balance: Number(cust.rechargeBalance || 0),
+          withdrawable_balance: Number(cust.activeBalance || 0),
+          total_income: Number(cust.totalIncome || 0),
+          total_invested: Number(cust.totalInvested || 0),
+          spins_left: Number(cust.spinsLeft ?? 1),
+          active_packages: cust.activePackages || [],
+          ledger: cust.ledger || [],
+          withdrawals: cust.withdrawals || [],
+          team_recharge_total: Number(cust.teamRechargeTotal || 0),
+          team_activity: cust.teamActivity || [],
+          bank_details: cust.bankDetails || {},
+          updated_at: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection('customers').doc(cust.customerId).set(payload, { merge: true });
+      } catch (err) {
+        console.warn('Firestore sync fallback:', err.message);
+      }
+    }
+
+    async function fetchCustomerFromFirestore(phone) {
+      try {
+        const snap = await db.collection('customers').where('phone', '==', String(phone)).limit(1).get();
+        if (snap.empty) return null;
+        const doc = snap.docs[0];
+        return normalizeCustomerRecord({ customer_id: doc.id, ...doc.data() });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function syncWithdrawalsFromFirestore() {
+      if (!currentCustomer || !currentCustomer.customerId) return;
+      try {
+        const snap = await db
+          .collection('withdrawals')
+          .where('customer_id', '==', currentCustomer.customerId)
+          .get();
+
+        if (!snap.empty) {
+          const list = snap.docs.map((doc) => {
+            const w = doc.data() || {};
+            const tsMillis = w.created_at?.toMillis ? w.created_at.toMillis() : Date.now();
+            return {
+              id: doc.id,
+              amount: Number(w.amount || 0),
+              method: w.payout_details || w.method || 'Payout',
+              status: w.status || 'In Processing',
+              date: new Date(tsMillis).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+              _ts: tsMillis
+            };
+          }).sort((a, b) => b._ts - a._ts).map(({ _ts, ...rest }) => rest);
+
+          currentCustomer.withdrawals = list;
+          saveCurrentCustomerState();
+        }
+      } catch (_) {}
+    }
+
+    function saveCurrentCustomerState() {
+      if (!currentCustomer || !currentCustomer.phone) return;
+      try {
+        const map = getAllCustomersMap();
+        map[currentCustomer.phone] = currentCustomer;
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+      } catch (err) {
+        console.error('Error saving customer state:', err);
+      }
+      syncCustomerToFirestore(currentCustomer);
+    }
+
+    async function checkPaidOrderReturn() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paidOrder = urlParams.get('paid_order');
+      if (!paidOrder) return;
+
+      try {
+        const depSnap = await db.collection('deposits').doc(paidOrder).get();
+        if (depSnap.exists) {
+          const dep = depSnap.data() || {};
+          if (currentCustomer?.phone) {
+            const freshCust = await fetchCustomerFromFirestore(currentCustomer.phone);
+            if (freshCust) {
+              currentCustomer = freshCust;
+              const map = getAllCustomersMap();
+              map[currentCustomer.phone] = currentCustomer;
+              localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+            }
+          }
+          const st = String(dep.status || '').toUpperCase();
+          if (st === 'SUCCESS' || st === 'PAID') {
+            showToast(`Payment confirmed! ₹${Number(dep.amount || 0).toLocaleString('en-IN')} credited.`, 'success');
+          } else {
+            showToast(`Payment order ${paidOrder} status: ${dep.status || 'PENDING'}`, 'info');
+          }
+        }
+      } catch (_) {}
+
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const refParam = (urlParams.get('ref') || urlParams.get('invite') || '').trim().toUpperCase();
+        const sessionPhone = sessionStorage.getItem(SESSION_PHONE_KEY);
+        const map = getAllCustomersMap();
+        document.getElementById('loading-screen').classList.add('hidden');
+
+        if (sessionPhone && map[sessionPhone]) {
+          const remote = await fetchCustomerFromFirestore(sessionPhone);
+          currentCustomer = remote || map[sessionPhone];
+          if (!currentCustomer.customerId) {
+            currentCustomer.customerId = await generateNextMbId();
+          }
+          await syncWithdrawalsFromFirestore();
+          await checkPaidOrderReturn();
+          settle24HourReturns(false);
+          enterMainApp();
+        } else {
+          sessionStorage.removeItem(SESSION_PHONE_KEY);
+          document.getElementById('auth-view').classList.remove('hidden');
+          switchAuthTab('register');
+          if (refParam) {
+            applyAutoReferralCode(refParam);
+          }
+        }
+      }, 450);
+    });
+
+    function applyAutoReferralCode(code) {
+      const refInput = document.getElementById('reg-ref');
+      const statusLabel = document.getElementById('reg-ref-status');
+      const autoBadge = document.getElementById('reg-ref-auto-badge');
+      if (!refInput) return;
+      refInput.value = code;
+      refInput.readOnly = true;
+      refInput.classList.add('bg-pink-50', 'text-[#AD1457]');
+      if (statusLabel) {
+        statusLabel.textContent = '(Referral Link Applied)';
+        statusLabel.className = 'text-[#E91E63] font-bold';
+      }
+      if (autoBadge) autoBadge.classList.remove('hidden');
+    }
+
+    function buildReferralUrl(code) {
+      const origin = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname
+        : 'https://milkberry-app.vercel.app/';
+      const base = origin.split('?')[0];
+      return `${base}?ref=${encodeURIComponent(code || 'MB-1001')}`;
+    }
+
+    function switchInviteSubTab(subTab) {
+      const tabs = ['share', 'qr', 'calc'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`invite-subtab-${t}`);
+        const panel = document.getElementById(`invite-panel-${t}`);
+        if (!btn || !panel) return;
+        if (t === subTab) {
+          btn.className = 'py-2 rounded-xl text-[11px] font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 rounded-xl text-[11px] font-extrabold text-[#AD1457] flex items-center justify-center gap-1';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function copyReferralCode() {
+      if (!currentCustomer) return;
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      copyTextToClipboard(code);
+      showToast(`Customer ID / Code ${code} copied!`, 'success');
+    }
+
+    function getViralInviteText() {
+      if (!currentCustomer) return '';
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      const link = buildReferralUrl(code);
+      return `Join Milkberry Ice Cream Rewards! Register with my referral code ${code} and earn daily returns + Lucky Spins: ${link}`;
+    }
+
+    function copyViralInviteText() {
+      if (!currentCustomer) return;
+      copyTextToClipboard(getViralInviteText());
+      showToast('Viral invite message copied!', 'success');
+    }
+
+    function shareToChannel(channel) {
+      if (!currentCustomer) return;
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      const text = encodeURIComponent(getViralInviteText());
+      const url = encodeURIComponent(buildReferralUrl(code));
+      if (channel === 'whatsapp') {
+        window.open(`https://wa.me/?text=${text}`, '_blank');
+      } else if (channel === 'telegram') {
+        window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+      } else if (channel === 'sms') {
+        window.open(`sms:?body=${text}`, '_blank');
+      } else if (channel === 'facebook') {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+      } else if (navigator.share) {
+        navigator.share({
+          title: 'Milkberry Ice Cream Rewards',
+          text: getViralInviteText(),
+          url: buildReferralUrl(code)
+        }).catch(() => {});
+      } else {
+        copyInviteLink();
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const regForm = document.getElementById('register-form');
+      const logForm = document.getElementById('login-form');
+      const tabReg = document.getElementById('tab-register');
+      const tabLog = document.getElementById('tab-login');
+
+      if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        logForm.classList.add('hidden');
+        tabReg.className = 'py-2.5 rounded-full text-sm font-bold transition-all pink-btn-gradient text-white';
+        tabLog.className = 'py-2.5 rounded-full text-sm font-bold text-[#AD1457] transition-all';
+      } else {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+        tabLog.className = 'py-2.5 rounded-full text-sm font-bold transition-all pink-btn-gradient text-white';
+        tabReg.className = 'py-2.5 rounded-full text-sm font-bold text-[#AD1457] transition-all';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value.trim();
+      const pin = document.getElementById('reg-pin').value.trim();
+      const invitedBy = document.getElementById('reg-ref').value.trim().toUpperCase();
+
+      if (!name || phone.length !== 10 || !/^\d{10}$/.test(phone)) {
+        return showToast('Please enter your name and valid 10-digit mobile number', 'error');
+      }
+      if (password.length < 4 || pin.length < 4) {
+        return showToast('Password and Withdrawal PIN must be at least 4 characters', 'error');
+      }
+
+      const map = getAllCustomersMap();
+      const existingRemote = await fetchCustomerFromFirestore(phone);
+      if (map[phone] || existingRemote) {
+        return showToast('Mobile number already registered! Please switch to Login.', 'error');
+      }
+
+      let validInviterPhone = '';
+      let validInviterId = '';
+      if (invitedBy) {
+        const referrer = Object.values(map).find(
+          u => ((u.customerId || u.referralCode || '').toUpperCase() === invitedBy)
+        );
+        if (referrer) {
+          validInviterPhone = referrer.phone;
+          validInviterId = referrer.customerId || referrer.referralCode || invitedBy;
+        } else {
+          try {
+            const refSnap = await db.collection('customers').doc(invitedBy).get();
+            if (refSnap.exists) {
+              const refData = refSnap.data() || {};
+              validInviterPhone = String(refData.phone || '');
+              validInviterId = String(refData.customer_id || refSnap.id);
+            }
+          } catch (_) {}
+        }
+      }
+
+      const customerId = await generateNextMbId();
+
+      const newCustomer = {
+        customerId,
+        name,
+        phone,
+        password,
+        withdrawalPin: pin,
+        referralCode: customerId,
+        invitedBy: validInviterId || invitedBy || '',
+        uplinePhone: validInviterPhone,
+        vipLevel: 0,
+        hasVipPass: false,
+        pendingVipUnlock800: false,
+        activeBalance: 0,
+        rechargeBalance: 0,
+        totalIncome: 0,
+        totalInvested: 0,
+        spinsLeft: 1,
+        activePackages: [],
+        ledger: [],
+        withdrawals: [],
+        teamRechargeTotal: 0,
+        teamActivity: [],
+        bankDetails: {
+          realName: name,
+          ifsc: '',
+          accountNumber: '',
+          upiName: name,
+          upiId: ''
+        },
+        createdAt: Date.now()
+      };
+
+      map[phone] = newCustomer;
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+      await syncCustomerToFirestore(newCustomer);
+      sessionStorage.setItem(SESSION_PHONE_KEY, phone);
+      currentCustomer = newCustomer;
+
+      showToast(`Registered! Your ID is ${customerId}`, 'success');
+      enterMainApp();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      const map = getAllCustomersMap();
+      let customer = await fetchCustomerFromFirestore(phone);
+      if (!customer) {
+        customer = map[phone];
+      }
+      if (!customer) {
+        return showToast('Mobile number not registered! Please register first.', 'error');
+      }
+      if (customer.password !== password) {
+        return showToast('Incorrect password! Please try again.', 'error');
+      }
+
+      if (!customer.customerId) {
+        customer.customerId = await generateNextMbId();
+      }
+      if (!customer.referralCode) {
+        customer.referralCode = customer.customerId;
+      }
+
+      map[phone] = customer;
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+      sessionStorage.setItem(SESSION_PHONE_KEY, phone);
+      currentCustomer = customer;
+      await syncCustomerToFirestore(currentCustomer);
+      await syncWithdrawalsFromFirestore();
+      const credited = settle24HourReturns(false);
+
+      showToast(
+        credited > 0
+          ? `Welcome back, ${customer.name} (${customer.customerId})! +₹${credited.toLocaleString('en-IN')} 24h return credited!`
+          : `Welcome back, ${customer.name} (${customer.customerId})!`,
+        'success'
+      );
+      enterMainApp();
+    }
+
+    function handleLogout() {
+      saveCurrentCustomerState();
+      sessionStorage.removeItem(SESSION_PHONE_KEY);
+      currentCustomer = null;
+      document.getElementById('main-views').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+      switchAuthTab('login');
+      showToast('Logged out safely', 'info');
+    }
+
+    function enterMainApp() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('main-views').classList.remove('hidden');
+      renderPlans();
+      updateAllUI();
+      navigateTo('home');
+    }
+
+    function settle24HourReturns(simulate = false) {
+      if (!currentCustomer || !Array.isArray(currentCustomer.activePackages)) return 0;
+
+      const now = Date.now();
+      let totalCreditedNow = 0;
+      const newLedgerItems = [];
+
+      currentCustomer.activePackages.forEach(pkg => {
+        if (pkg.status !== 'Active') return;
+        const settledDays = pkg.settledDays || 0;
+        const remainingDays = Math.max(0, pkg.days - settledDays);
+        if (remainingDays <= 0) {
+          pkg.status = 'Completed';
+          return;
+        }
+
+        if (simulate) {
+          pkg.lastSettlementAt = (pkg.lastSettlementAt || pkg.purchasedAtTs || now) - DAY_MS;
+        }
+
+        const lastTs = pkg.lastSettlementAt || pkg.purchasedAtTs || now;
+        const elapsedMs = Math.max(0, now - lastTs);
+        const eligibleDays = Math.min(remainingDays, Math.floor(elapsedMs / DAY_MS));
+
+        if (eligibleDays > 0) {
+          const payout = eligibleDays * pkg.daily;
+          totalCreditedNow += payout;
+          pkg.settledDays = settledDays + eligibleDays;
+          pkg.lastSettlementAt = lastTs + (eligibleDays * DAY_MS);
+
+          if (pkg.settledDays >= pkg.days) {
+            pkg.status = 'Completed';
+          }
+
+          newLedgerItems.push({
+            id: 'YLD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
+            title: `24h Daily Yield: ${pkg.name} (${eligibleDays}d)`,
+            category: 'yield',
+            amount: payout,
+            type: 'DAILY YIELD',
+            date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+          });
+        }
+      });
+
+      if (totalCreditedNow > 0) {
+        currentCustomer.activeBalance = (currentCustomer.activeBalance || 0) + totalCreditedNow;
+        currentCustomer.totalIncome = (currentCustomer.totalIncome || 0) + totalCreditedNow;
+        currentCustomer.ledger = [...newLedgerItems, ...(currentCustomer.ledger || [])];
+        saveCurrentCustomerState();
+      }
+
+      return totalCreditedNow;
+    }
+
+    function simulate24Hours() {
+      if (!currentCustomer) return;
+      const activeCount = (currentCustomer.activePackages || []).filter(p => p.status === 'Active').length;
+      if (activeCount === 0) {
+        return showToast('No active plan running! Buy any plan on Home first.', 'error');
+      }
+      const credited = settle24HourReturns(true);
+      updateAllUI();
+      if (credited > 0) {
+        showToast(`+24 Hours Settled! ₹${credited.toLocaleString('en-IN')} added to Active Balance & Total Income!`, 'success');
+      } else {
+        showToast('All active packages have completed their cycle.', 'info');
+      }
+    }
+
+    async function refreshUserData() {
+      if (!currentCustomer) return;
+      const remote = await fetchCustomerFromFirestore(currentCustomer.phone);
+      if (remote) {
+        currentCustomer = remote;
+        const map = getAllCustomersMap();
+        map[currentCustomer.phone] = currentCustomer;
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+      }
+      await syncWithdrawalsFromFirestore();
+      const credited = settle24HourReturns(false);
+      updateAllUI();
+      showToast(
+        credited > 0
+          ? `Refreshed! +₹${credited.toLocaleString('en-IN')} 24h return credited.`
+          : 'Portfolio balances refreshed!',
+        'success'
+      );
+    }
+
+    function updateAllUI() {
+      if (!currentCustomer) return;
+      const c = currentCustomer;
+      const cid = c.customerId || 'MB-1001';
+      const maskedPhone = c.phone.slice(0, 3) + '***' + c.phone.slice(-4);
+      const activePkgs = (c.activePackages || []).filter(p => p.status === 'Active');
+      const dailyReturnSum = activePkgs.reduce((sum, p) => sum + Number(p.daily || 0), 0);
+
+      document.getElementById('home-recharge-bal').textContent = `₹${(c.rechargeBalance || 0).toLocaleString('en-IN')}`;
+      document.getElementById('home-active-bal').textContent = `₹${(c.activeBalance || 0).toLocaleString('en-IN')}`;
+
+      document.getElementById('inc-active-bal').textContent = `₹${(c.activeBalance || 0).toLocaleString('en-IN')}`;
+      document.getElementById('inc-recharge-bal').textContent = `₹${(c.rechargeBalance || 0).toLocaleString('en-IN')}`;
+      document.getElementById('inc-total-income').textContent = `₹${(c.totalIncome || 0).toLocaleString('en-IN')}`;
+      document.getElementById('inc-active-pkgs').textContent = `${activePkgs.length} Active`;
+      document.getElementById('inc-daily-return').textContent = `+₹${dailyReturnSum.toLocaleString('en-IN')}/day`;
+      document.getElementById('inc-total-invested').textContent = `₹${(c.totalInvested || 0).toLocaleString('en-IN')}`;
+
+      renderActivePackages();
+
+      document.getElementById('spin-count-display').textContent = c.spinsLeft || 0;
+
+      document.getElementById('user-ref-code-badge').textContent = cid;
+      const invCodeEl = document.getElementById('invite-unique-code');
+      if (invCodeEl) invCodeEl.textContent = cid;
+      const invLinkEl = document.getElementById('invite-direct-link');
+      if (invLinkEl) invLinkEl.value = buildReferralUrl(cid);
+      const qrLbl = document.getElementById('qr-code-label');
+      if (qrLbl) qrLbl.textContent = cid;
+      renderRealQrMatrix(buildReferralUrl(cid));
+      selectCalcPlanPrice(selectedCalcPrice);
+      loadTeamStats();
+
+      document.getElementById('prof-masked-phone').textContent = maskedPhone;
+      document.getElementById('prof-user-name').textContent = `${c.name} (${cid})`;
+      document.getElementById('prof-vip-badge').innerHTML = `<i class="fa-solid fa-crown text-amber-300"></i> VIP${c.vipLevel || 0}`;
+      document.getElementById('prof-avail-bal').textContent = `₹${(c.activeBalance || 0).toLocaleString('en-IN')}`;
+      document.getElementById('prof-recharge-bal').textContent = `₹${(c.rechargeBalance || 0).toLocaleString('en-IN')}`;
+      document.getElementById('prof-total-income').textContent = `₹${(c.totalIncome || 0).toLocaleString('en-IN')}`;
+
+      document.getElementById('info-cid').textContent = cid;
+      document.getElementById('info-name').textContent = c.name;
+      document.getElementById('info-phone').textContent = '+91 ' + c.phone;
+      document.getElementById('info-vip').textContent = `VIP${c.vipLevel || 0}`;
+      document.getElementById('info-ref').textContent = cid;
+
+      const rechHeroEl = document.getElementById('rech-hero-bal');
+      if (rechHeroEl) rechHeroEl.textContent = `₹${(c.rechargeBalance || 0).toFixed(2)}`;
+      const wdAvailEl = document.getElementById('wd-avail-bal');
+      if (wdAvailEl) wdAvailEl.textContent = `₹${(c.activeBalance || 0).toFixed(2)}`;
+
+      syncContinueRechargeButton();
+      renderRecentDepositRequests();
+      renderWithdrawVipLockState();
+      renderWithdrawAccountBox();
+      renderWithdrawalHistory();
+
+      if (c.bankDetails) {
+        const bankNameEl = document.getElementById('bank-real-name');
+        const bankIfscEl = document.getElementById('bank-ifsc');
+        const bankAccEl = document.getElementById('bank-acc-num');
+        const upiNameEl = document.getElementById('upi-real-name');
+        const upiIdEl = document.getElementById('bank-upi-id');
+        if (bankNameEl) bankNameEl.value = c.bankDetails.realName || '';
+        if (bankIfscEl) bankIfscEl.value = c.bankDetails.ifsc || '';
+        if (bankAccEl) bankAccEl.value = c.bankDetails.accountNumber || '';
+        if (upiNameEl) upiNameEl.value = c.bankDetails.upiName || c.bankDetails.realName || '';
+        if (upiIdEl) upiIdEl.value = c.bankDetails.upiId || '';
+      }
+    }
+
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      if (pageId === 'income') {
+        settle24HourReturns(false);
+        updateAllUI();
+      } else if (pageId === 'withdraw') {
+        syncWithdrawalsFromFirestore().then(() => updateAllUI());
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.id !== 'nav-spin') {
+          btn.classList.remove('text-[#E91E63]');
+          btn.classList.add('text-gray-400');
+        }
+      });
+      const activeNav = document.getElementById(`nav-${pageId}`);
+      if (activeNav && pageId !== 'spin') {
+        activeNav.classList.remove('text-gray-400');
+        activeNav.classList.add('text-[#E91E63]');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActivePackages() {
+      const container = document.getElementById('income-packages-container');
+      const pkgs = currentCustomer ? (currentCustomer.activePackages || []) : [];
+
+      if (pkgs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-7 card-shadow border border-pink-100 text-center space-y-3">
+            <div class="w-16 h-16 rounded-full bg-[#FCE4EC] flex items-center justify-center mx-auto">
+              <div class="w-11 h-11 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-box-open"></i>
+              </div>
+            </div>
+            <h3 class="text-base font-extrabold text-gray-900">No Packages Yet</h3>
+            <p class="text-xs text-gray-400 max-w-[240px] mx-auto leading-relaxed">
+              You haven't purchased any package yet. Explore our packages and start earning daily returns.
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="navigateTo('home')" class="pink-btn-gradient text-white text-xs font-extrabold px-6 py-3 rounded-full inline-flex items-center gap-2 active:scale-95 transition-transform">
+                <span>Explore Packages</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">My Purchased Packages (${pkgs.length})</h3>
+            <button type="button" onclick="simulate24Hours()" class="bg-[#FCE4EC] text-[#AD1457] text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-pink-200 active:scale-95">
+              <i class="fa-solid fa-forward-fast"></i> Simulate +24h Return
+            </button>
+          </div>
+          ${pkgs.map(pkg => {
+            const settled = pkg.settledDays || 0;
+            const isCompleted = pkg.status === 'Completed' || settled >= pkg.days;
+            return `
+              <div class="bg-white rounded-2xl p-4 card-shadow border border-pink-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl pink-gradient text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-ice-cream text-lg"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-extrabold text-gray-900">${pkg.name}</h4>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Daily: <strong class="text-[#E91E63]">₹${Number(pkg.daily).toLocaleString('en-IN')}</strong> • Settled: <strong>${settled}/${pkg.days}d</strong></p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">Order #${pkg.orderId || 'MB'} • ${pkg.purchasedAt}</p>
+                  </div>
+                </div>
+                <span class="${isCompleted ? 'bg-gray-100 text-gray-600' : 'bg-green-100 text-green-700'} text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0">
+                  ${isCompleted ? 'Completed' : 'Active'}
+                </span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function switchPlanTab(category) {
+      currentPlanCategory = category;
+      const btnNorm = document.getElementById('plan-tab-normal');
+      const btnVip = document.getElementById('plan-tab-vip');
+
+      if (category === 'normal') {
+        btnNorm.className = 'py-2.5 rounded-full text-xs font-extrabold transition-all pink-btn-gradient text-white';
+        btnVip.className = 'py-2.5 rounded-full text-xs font-extrabold text-gray-600 transition-all';
+      } else {
+        btnVip.className = 'py-2.5 rounded-full text-xs font-extrabold transition-all pink-btn-gradient text-white';
+        btnNorm.className = 'py-2.5 rounded-full text-xs font-extrabold text-gray-600 transition-all';
+      }
+      renderPlans();
+    }
+
+    function renderPlans() {
+      const container = document.getElementById('plans-container');
+      const plans = PLANS_DATA[currentPlanCategory] || [];
+      const userPackages = currentCustomer ? (currentCustomer.activePackages || []) : [];
+
+      container.innerHTML = plans.map(plan => {
+        const boughtCount = userPackages.filter(p => p.planId === plan.id).length;
+        return `
+          <div class="bg-white rounded-3xl p-4 card-shadow border border-pink-100 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-black text-gray-900">${plan.name}</h3>
+              <span class="text-[10px] font-extrabold bg-[#FCE4EC] text-[#E91E63] px-2.5 py-0.5 rounded-full">${plan.badge}</span>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <div class="relative w-24 h-24 rounded-2xl bg-gradient-to-br from-[#FF80AB] to-[#AD1457] p-2 flex flex-col items-center justify-center text-white shrink-0 overflow-hidden shadow-sm">
+                <span class="absolute top-1.5 left-1.5 bg-black/40 text-[9px] font-bold px-1.5 py-0.5 rounded-md">
+                  Limit ${boughtCount}/${plan.limit}
+                </span>
+                <i class="fa-solid fa-ice-cream text-3xl mt-2 drop-shadow"></i>
+                <span class="text-[8px] font-bold uppercase tracking-wider mt-1 text-pink-100 text-center leading-tight">${plan.flavor}</span>
+              </div>
+
+              <div class="flex-1 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-gray-500 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#E91E63]"></span> Price
+                  </span>
+                  <span class="font-black text-[#E91E63] text-sm">₹${plan.price.toLocaleString('en-IN')}</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-gray-500 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#E91E63]"></span> Daily
+                  </span>
+                  <span class="font-extrabold text-[#E91E63]">₹${plan.daily.toLocaleString('en-IN')}</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-gray-500 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#E91E63]"></span> Total
+                  </span>
+                  <span class="font-extrabold text-[#E91E63]">₹${plan.total.toLocaleString('en-IN')}</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-gray-500 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#E91E63]"></span> End day
+                  </span>
+                  <span class="font-extrabold text-gray-900">${plan.days} day${plan.days > 1 ? 's' : ''}</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="openConfirmPlanPurchaseModal('${plan.id}')" class="w-full py-3 rounded-full pink-btn-gradient text-white font-extrabold text-xs flex items-center justify-between px-5 active:scale-[0.98] transition-transform">
+              <span class="w-5"></span>
+              <span class="flex items-center gap-2">Buy Now <i class="fa-solid fa-cart-shopping"></i></span>
+              <span class="w-5 h-5 rounded-full bg-white text-[#E91E63] flex items-center justify-center text-[10px]">
+                <i class="fa-solid fa-chevron-right"></i>
+              </span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openConfirmPlanPurchaseModal(planId) {
+      if (!currentCustomer) return;
+      const allPlans = [...PLANS_DATA.normal, ...PLANS_DATA.vip];
+      const plan = allPlans.find(p => p.id === planId);
+      if (!plan) return;
+
+      const walletCoins = (currentCustomer.rechargeBalance || 0) + (currentCustomer.activeBalance || 0);
+      const hasEnough = walletCoins >= plan.price;
+
+      document.getElementById('cpp-wallet-bal').textContent = `₹${walletCoins.toFixed(2)}`;
+      document.getElementById('cpp-selected-tier').textContent = plan.name;
+      document.getElementById('cpp-purchase-price').textContent = `₹${plan.price.toLocaleString('en-IN')}`;
+      document.getElementById('cpp-daily-reward').textContent = `+₹${plan.daily.toLocaleString('en-IN')} / day`;
+      document.getElementById('cpp-duration').textContent = `${plan.days} Days`;
+      document.getElementById('cpp-total-collectable').textContent = `₹${plan.total.toLocaleString('en-IN')}`;
+
+      const badgeEl = document.getElementById('cpp-coin-status-badge');
+      const noticeEl = document.getElementById('cpp-insufficient-notice');
+      const actionBtn = document.getElementById('cpp-action-btn');
+      const actionLbl = document.getElementById('cpp-action-label');
+
+      if (!hasEnough) {
+        badgeEl.textContent = 'Low Coins';
+        badgeEl.className = 'bg-red-50 text-red-600 border border-red-100 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        noticeEl.classList.remove('hidden');
+        document.getElementById('cpp-need-price').textContent = `₹${plan.price.toLocaleString('en-IN')}`;
+        document.getElementById('cpp-have-bal').textContent = `₹${walletCoins.toFixed(2)}`;
+
+        actionBtn.className = 'flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform whitespace-nowrap';
+        actionLbl.textContent = 'Recharge Coins Now';
+        actionBtn.onclick = () => {
+          closeConfirmPlanPurchaseModal();
+          selectRechargeAmount(Math.max(100, plan.price));
+          navigateTo('recharge');
+          showToast(`Select amount to recharge ₹${plan.price.toLocaleString('en-IN')} coins.`, 'info');
+        };
+      } else {
+        badgeEl.textContent = 'Coins Ready';
+        badgeEl.className = 'bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        noticeEl.classList.add('hidden');
+
+        actionBtn.className = 'flex-1 py-3 px-4 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform whitespace-nowrap';
+        actionLbl.textContent = 'Confirm & Buy Now';
+        actionBtn.onclick = () => {
+          closeConfirmPlanPurchaseModal();
+          buyPlan(plan.id);
+        };
+      }
+
+      document.getElementById('confirm-plan-purchase-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmPlanPurchaseModal() {
+      document.getElementById('confirm-plan-purchase-modal').classList.add('hidden');
+    }
+
+    function buyPlan(planId) {
+      if (!currentCustomer) return;
+      const allPlans = [...PLANS_DATA.normal, ...PLANS_DATA.vip];
+      const plan = allPlans.find(p => p.id === planId);
+      if (!plan) return;
+
+      const rechBal = currentCustomer.rechargeBalance || 0;
+      const actBal = currentCustomer.activeBalance || 0;
+      if (rechBal + actBal < plan.price) {
+        showToast(`Balance low (₹${plan.price} required). Opening Recharge...`, 'error');
+        setTimeout(() => {
+          selectRechargeAmount(Math.max(100, plan.price));
+          navigateTo('recharge');
+        }, 700);
+        return;
+      }
+
+      let remainingCost = plan.price;
+      const fromRech = Math.min(rechBal, remainingCost);
+      currentCustomer.rechargeBalance = rechBal - fromRech;
+      remainingCost -= fromRech;
+      if (remainingCost > 0) {
+        currentCustomer.activeBalance = Math.max(0, actBal - remainingCost);
+      }
+
+      const now = Date.now();
+      currentCustomer.totalInvested = (currentCustomer.totalInvested || 0) + plan.price;
+      currentCustomer.spinsLeft = (currentCustomer.spinsLeft || 0) + 1;
+
+      if (plan.price >= 800) {
+        currentCustomer.vipLevel = Math.max(currentCustomer.vipLevel || 0, 1);
+        currentCustomer.hasVipPass = true;
+      }
+
+      const orderId = 'MB-' + now.toString().slice(-6);
+      const newOrder = {
+        orderId,
+        planId: plan.id,
+        name: plan.name,
+        price: plan.price,
+        daily: plan.daily,
+        total: plan.total,
+        days: plan.days,
+        settledDays: 0,
+        purchasedAtTs: now,
+        lastSettlementAt: now,
+        purchasedAt: new Date(now).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        status: 'Active'
+      };
+
+      currentCustomer.activePackages = [newOrder, ...(currentCustomer.activePackages || [])];
+      currentCustomer.ledger = [{
+        id: orderId,
+        title: `Plan Purchased: ${plan.name}`,
+        category: 'yield',
+        amount: plan.price,
+        type: 'BUY PLAN',
+        date: new Date(now).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      }, ...(currentCustomer.ledger || [])];
+
+      saveCurrentCustomerState();
+      distributeMultiTierCommission(currentCustomer.phone, currentCustomer.name, plan.price, plan.name);
+      const refreshedMap = getAllCustomersMap();
+      if (refreshedMap[currentCustomer.phone]) {
+        currentCustomer = refreshedMap[currentCustomer.phone];
+      }
+      renderPlans();
+      updateAllUI();
+
+      openSuccessModal({
+        badge: 'PLAN ACTIVATED',
+        title: 'Plan Purchased Successfully!',
+        desc: `${plan.name} is now active. Daily return of ₹${plan.daily.toLocaleString('en-IN')} credits every 24 hours.`,
+        rows: [
+          { label: 'Order ID', value: '#' + orderId },
+          { label: 'Plan Amount Paid', value: '₹' + plan.price.toLocaleString('en-IN') },
+          { label: 'Return After 24 Hours', value: '+₹' + plan.daily.toLocaleString('en-IN') + '/day', highlight: true },
+          { label: 'Bonus Earned', value: '+1 Lucky Spin', highlight: true },
+          { label: 'Remaining Recharge Bal', value: '₹' + currentCustomer.rechargeBalance.toLocaleString('en-IN') }
+        ],
+        onSecondary: () => navigateTo('income')
+      });
+    }
+
+    function spinWheel() {
+      if (!currentCustomer) return;
+      if (isSpinning) return;
+      if ((currentCustomer.spinsLeft || 0) <= 0) {
+        return showToast('No spins left! Buy any plan to get +1 spin.', 'error');
+      }
+
+      isSpinning = true;
+      const prizes = [
+        { label: 'Sorry', amount: 0 },
+        { label: '₹5', amount: 5 },
+        { label: '₹10', amount: 10 },
+        { label: '₹15', amount: 15 },
+        { label: '₹50', amount: 50 },
+        { label: '₹500', amount: 500 },
+        { label: '₹1000', amount: 1000 },
+        { label: '₹5000', amount: 5000 }
+      ];
+
+      const weights = [20, 35, 25, 12, 6, 1.5, 0.4, 0.1];
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      let rand = Math.random() * totalWeight;
+      let chosenIndex = 1;
+      for (let i = 0; i < weights.length; i++) {
+        if (rand < weights[i]) {
+          chosenIndex = i;
+          break;
+        }
+        rand -= weights[i];
+      }
+
+      const segmentAngle = 360 / 8;
+      const targetAngle = 360 - (chosenIndex * segmentAngle + segmentAngle / 2);
+      const extraSpins = 360 * 6;
+      wheelRotation = wheelRotation - (wheelRotation % 360) + extraSpins + targetAngle;
+
+      const wheelEl = document.getElementById('wheel-spinner');
+      wheelEl.style.transform = `rotate(${wheelRotation}deg)`;
+
+      setTimeout(() => {
+        const won = prizes[chosenIndex];
+        currentCustomer.spinsLeft = Math.max(0, (currentCustomer.spinsLeft || 0) - 1);
+
+        if (won.amount > 0) {
+          currentCustomer.activeBalance = (currentCustomer.activeBalance || 0) + won.amount;
+          currentCustomer.totalIncome = (currentCustomer.totalIncome || 0) + won.amount;
+          currentCustomer.ledger = [{
+            id: 'SPIN-' + Date.now().toString().slice(-6),
+            title: `Lucky Spin Prize (${won.label})`,
+            category: 'yield',
+            amount: won.amount,
+            type: 'SPIN WIN',
+            date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+          }, ...(currentCustomer.ledger || [])];
+          showToast(`Congratulations! You won ${won.label} Cash!`, 'success');
+        } else {
+          showToast('Better luck next time! Buy a plan for another spin.', 'info');
+        }
+
+        saveCurrentCustomerState();
+        updateAllUI();
+        isSpinning = false;
+      }, 4300);
+    }
+
+    function selectRechargeAmount(amt) {
+      document.getElementById('recharge-amount-input').value = amt;
+      document.querySelectorAll('.rech-preset-btn').forEach(btn => {
+        const val = Number(btn.getAttribute('data-rech-preset'));
+        btn.className = val === amt
+          ? 'rech-preset-btn py-2.5 rounded-2xl text-xs font-extrabold pink-btn-gradient text-white active:scale-95'
+          : 'rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95';
+      });
+      syncContinueRechargeButton();
+    }
+
+    function clearRechargeInput() {
+      const inp = document.getElementById('recharge-amount-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      document.querySelectorAll('.rech-preset-btn').forEach(btn => {
+        btn.className = 'rech-preset-btn py-2.5 rounded-2xl border border-pink-200 text-xs font-extrabold text-gray-900 bg-white active:scale-95';
+      });
+      syncContinueRechargeButton();
+    }
+
+    function syncContinueRechargeButton() {
+      const inp = document.getElementById('recharge-amount-input');
+      const lbl = document.getElementById('btn-do-recharge-label');
+      if (!inp || !lbl) return;
+      const amt = Number(inp.value) || 0;
+      lbl.textContent = `Continue ₹${amt.toLocaleString('en-IN')}`;
+    }
+
+    function renderRecentDepositRequests() {
+      const box = document.getElementById('recent-deposit-requests-list');
+      if (!box || !currentCustomer) return;
+      const deposits = (currentCustomer.ledger || []).filter(i => i.category === 'recharge').slice(0, 5);
+
+      if (deposits.length === 0) {
+        box.innerHTML = `
+          <div class="bg-[#FFF5F8] rounded-2xl p-4 text-center border border-pink-100 text-xs text-gray-400">
+            No recent deposit requests yet. Select an amount and tap Continue.
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = deposits.map(dep => `
+        <div class="bg-[#FFF5F8] rounded-2xl p-3 border border-pink-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-emerald-600">+₹${Number(dep.amount).toFixed(2)}</span>
+              <span class="bg-white text-[#AD1457] text-[9px] font-extrabold px-2 py-0.5 rounded-md border border-pink-100 truncate">${dep.id}</span>
+            </div>
+            <p class="text-[10px] text-gray-400 mt-1 truncate">${dep.date} • Milkberry Order #${dep.id} (₹${Number(dep.amount).toFixed(2)})</p>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-[9px] font-extrabold px-2 py-0.5 rounded-md shrink-0">VERIFIED</span>
+        </div>
+      `).join('');
+    }
+
+    function renderWithdrawVipLockState() {
+      const lockCard = document.getElementById('wd-vip-lock-card');
+      const submitBtn = document.getElementById('wd-submit-btn');
+      const submitLbl = document.getElementById('wd-submit-label');
+      const hasVipPass = Boolean(currentCustomer && ((currentCustomer.vipLevel || 0) >= 1 || currentCustomer.hasVipPass));
+
+      if (lockCard) {
+        lockCard.classList.toggle('hidden', hasVipPass);
+      }
+      if (submitBtn && submitLbl) {
+        if (hasVipPass) {
+          submitBtn.className = 'w-full py-3.5 px-4 rounded-full pink-btn-gradient text-white font-extrabold text-sm flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform';
+          submitLbl.innerHTML = '<i class="fa-solid fa-paper-plane shrink-0"></i><span>Submit Withdrawal Request</span>';
+        } else {
+          submitBtn.className = 'w-full py-3.5 px-4 rounded-2xl gold-btn-gradient text-gray-900 font-black text-xs flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform';
+          submitLbl.innerHTML = '<i class="fa-solid fa-crown shrink-0"></i><span>Unlock Withdrawals (Purchase VIP Pass ₹800)</span>';
+        }
+      }
+    }
+
+    function openVipSecurityLockModal() {
+      if (!currentCustomer) return;
+      const rechBal = currentCustomer.rechargeBalance || 0;
+      const requiredAmt = 800;
+      const shortfall = Math.max(0, requiredAmt - rechBal);
+
+      document.getElementById('vsl-avail-bal').textContent = `₹${rechBal.toFixed(2)}`;
+      const shortBanner = document.getElementById('vsl-short-banner');
+      const shortText = document.getElementById('vsl-short-text');
+
+      if (shortfall > 0) {
+        shortBanner.className = 'bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] font-bold text-amber-800 flex items-center gap-1.5';
+        shortText.textContent = `Short by ₹${shortfall.toFixed(2)}. Recharge via SunPay required.`;
+      } else {
+        shortBanner.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] font-bold text-emerald-800 flex items-center gap-1.5';
+        shortText.textContent = '₹800+ recharge balance available! Tap below to unlock VIP Pass.';
+      }
+
+      document.getElementById('vip-security-lock-modal').classList.remove('hidden');
+    }
+
+    function closeVipSecurityLockModal() {
+      document.getElementById('vip-security-lock-modal').classList.add('hidden');
+    }
+
+    function goTo800RechargeToUnlock() {
+      if (!currentCustomer) return;
+      closeVipSecurityLockModal();
+      currentCustomer.pendingVipUnlock800 = true;
+      saveCurrentCustomerState();
+      selectRechargeAmount(800);
+      navigateTo('recharge');
+      showToast('₹800 recharge selected! Complete ₹800 SunPay recharge to unlock withdrawal.', 'info');
+    }
+
+    function unlockVipPriorityPass() {
+      if (!currentCustomer) return;
+      const passCost = 800;
+      if ((currentCustomer.rechargeBalance || 0) < passCost) {
+        openVipSecurityLockModal();
+        return;
+      }
+
+      currentCustomer.rechargeBalance = (currentCustomer.rechargeBalance || 0) - passCost;
+      currentCustomer.vipLevel = Math.max(currentCustomer.vipLevel || 0, 1);
+      currentCustomer.hasVipPass = true;
+      currentCustomer.pendingVipUnlock800 = false;
+      currentCustomer.ledger = [{
+        id: 'VIP-' + Date.now().toString().slice(-6),
+        title: 'VIP Priority Pass Activated (₹800)',
+        category: 'yield',
+        amount: passCost,
+        type: 'VIP PASS',
+        date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      }, ...(currentCustomer.ledger || [])];
+
+      saveCurrentCustomerState();
+      updateAllUI();
+      showToast('VIP Priority Pass activated! Withdrawals unlocked!', 'success');
+    }
+
+    async function processRecharge() {
+      if (!currentCustomer) return;
+      const amt = Number(document.getElementById('recharge-amount-input').value);
+      if (!amt || amt < 100 || amt > 100000) {
+        return showToast('Recharge amount must be between ₹100 and ₹100,000', 'error');
+      }
+
+      const btn = document.getElementById('btn-do-recharge');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Opening SunPay...</span><i class="fa-solid fa-spinner fa-spin text-xs"></i>';
+
+      try {
+        await syncCustomerToFirestore(currentCustomer);
+        const res = await fetch('/api/create-payin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: currentCustomer.customerId || 'MB-1001',
+            amount: amt,
+            customerName: currentCustomer.name,
+            customerPhone: currentCustomer.phone
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.paymentUrl) {
+          window.location.href = data.paymentUrl;
+          return;
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        showToast(data.error || 'Could not start SunPay payment. Check Vercel env keys.', 'error');
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        showToast(err.message || 'Network error starting SunPay payin.', 'error');
+      }
+    }
+
+    function switchPayoutTab(tab) {
+      currentPayoutTab = tab;
+      const btnBank = document.getElementById('payout-tab-bank');
+      const btnUpi = document.getElementById('payout-tab-upi');
+      const fieldsBank = document.getElementById('payout-fields-bank');
+      const fieldsUpi = document.getElementById('payout-fields-upi');
+      const subtitle = document.getElementById('bank-page-subtitle');
+
+      if (tab === 'bank') {
+        btnBank.className = 'py-2 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5';
+        btnUpi.className = 'py-2 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5';
+        fieldsBank.classList.remove('hidden');
+        fieldsUpi.classList.add('hidden');
+        subtitle.textContent = 'Bank account for withdrawals';
+      } else {
+        btnUpi.className = 'py-2 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5';
+        btnBank.className = 'py-2 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5';
+        fieldsUpi.classList.remove('hidden');
+        fieldsBank.classList.add('hidden');
+        subtitle.textContent = 'UPI ID for instant payouts';
+      }
+    }
+
+    function distributeMultiTierCommission(buyerPhone, buyerName, planPrice, planName) {
+      const map = getAllCustomersMap();
+      const buyer = map[buyerPhone];
+      if (!buyer) return;
+
+      const rates = [0.40, 0.03, 0.01];
+      let currentUplinePhone = buyer.uplinePhone || '';
+      if (!currentUplinePhone && buyer.invitedBy) {
+        const refUser = Object.values(map).find(u => ((u.customerId || u.referralCode || '').toUpperCase()) === buyer.invitedBy.toUpperCase());
+        if (refUser && refUser.phone !== buyerPhone) {
+          currentUplinePhone = refUser.phone;
+        }
+      }
+
+      const nowStr = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      for (let tier = 0; tier < rates.length; tier++) {
+        if (!currentUplinePhone || !map[currentUplinePhone]) break;
+        const upline = map[currentUplinePhone];
+        const commission = Math.round(planPrice * rates[tier]);
+
+        if (commission > 0) {
+          const rebId = 'REB-' + Date.now().toString().slice(-6) + '-' + (tier + 1);
+          const actItem = {
+            id: rebId,
+            memberName: buyerName,
+            memberPhone: buyerPhone,
+            tier: tier + 1,
+            planName,
+            invested: planPrice,
+            commission,
+            date: nowStr
+          };
+          const ledItem = {
+            id: rebId,
+            title: `Tier ${tier + 1} Rebate (${Math.round(rates[tier] * 100)}%) from ${buyerName} (${planName})`,
+            category: 'rebate',
+            amount: commission,
+            type: `TIER ${tier + 1}`,
+            date: nowStr
+          };
+
+          upline.activeBalance = (upline.activeBalance || 0) + commission;
+          upline.totalIncome = (upline.totalIncome || 0) + commission;
+          upline.teamRechargeTotal = (upline.teamRechargeTotal || 0) + planPrice;
+          upline.teamActivity = [actItem, ...(upline.teamActivity || [])].slice(0, 100);
+          upline.ledger = [ledItem, ...(upline.ledger || [])].slice(0, 100);
+
+          if (upline.customerId) {
+            db.collection('customers').doc(upline.customerId).set({
+              withdrawable_balance: firebase.firestore.FieldValue.increment(commission),
+              total_income: firebase.firestore.FieldValue.increment(commission),
+              team_recharge_total: firebase.firestore.FieldValue.increment(planPrice),
+              team_activity: firebase.firestore.FieldValue.arrayUnion(actItem),
+              ledger: firebase.firestore.FieldValue.arrayUnion(ledItem),
+              updated_at: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+
+        currentUplinePhone = upline.uplinePhone || '';
+      }
+
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function loadTeamStats() {
+      if (!currentCustomer) return;
+      const map = getAllCustomersMap();
+      const allUsers = Object.values(map).filter(u => u.phone !== currentCustomer.phone);
+      const myCode = (currentCustomer.customerId || currentCustomer.referralCode || '').toUpperCase();
+
+      const lvl1Members = allUsers.filter(
+        u => (u.uplinePhone && u.uplinePhone === currentCustomer.phone) ||
+             (!u.uplinePhone && u.invitedBy && u.invitedBy.toUpperCase() === myCode)
+      );
+      const lvl1Phones = new Set(lvl1Members.map(m => m.phone));
+
+      const lvl2Members = allUsers.filter(u => u.uplinePhone && lvl1Phones.has(u.uplinePhone));
+      const lvl2Phones = new Set(lvl2Members.map(m => m.phone));
+
+      const lvl3Members = allUsers.filter(u => u.uplinePhone && lvl2Phones.has(u.uplinePhone));
+
+      const totalMembers = lvl1Members.length + lvl2Members.length + lvl3Members.length;
+      const lvl1Active = lvl1Members.filter(m => (m.totalInvested || 0) > 0).length;
+      const lvl2Active = lvl2Members.filter(m => (m.totalInvested || 0) > 0).length;
+      const lvl3Active = lvl3Members.filter(m => (m.totalInvested || 0) > 0).length;
+
+      const lvl1Recharge = lvl1Members.reduce((sum, m) => sum + (m.totalInvested || 0), 0);
+      const lvl2Recharge = lvl2Members.reduce((sum, m) => sum + (m.totalInvested || 0), 0);
+      const lvl3Recharge = lvl3Members.reduce((sum, m) => sum + (m.totalInvested || 0), 0);
+
+      const totalTeamRecharge = Math.max(
+        currentCustomer.teamRechargeTotal || 0,
+        lvl1Recharge + lvl2Recharge + lvl3Recharge
+      );
+
+      document.getElementById('team-total-members').textContent = totalMembers;
+      document.getElementById('team-members-box').textContent = totalMembers;
+      document.getElementById('team-recharge-total').textContent = `₹${totalTeamRecharge.toLocaleString('en-IN')}`;
+
+      document.getElementById('lvl1-count').textContent = lvl1Members.length;
+      document.getElementById('lvl1-active').textContent = lvl1Active;
+      document.getElementById('lvl1-recharge').textContent = `₹${lvl1Recharge.toLocaleString('en-IN')}`;
+      document.getElementById('lvl1-bar').style.width = lvl1Members.length > 0 ? `${Math.min(100, lvl1Members.length * 20)}%` : '0%';
+
+      document.getElementById('lvl2-count').textContent = lvl2Members.length;
+      document.getElementById('lvl2-active').textContent = lvl2Active;
+      document.getElementById('lvl2-recharge').textContent = `₹${lvl2Recharge.toLocaleString('en-IN')}`;
+      document.getElementById('lvl2-bar').style.width = lvl2Members.length > 0 ? `${Math.min(100, lvl2Members.length * 20)}%` : '0%';
+
+      document.getElementById('lvl3-count').textContent = lvl3Members.length;
+      document.getElementById('lvl3-active').textContent = lvl3Active;
+      document.getElementById('lvl3-recharge').textContent = `₹${lvl3Recharge.toLocaleString('en-IN')}`;
+      document.getElementById('lvl3-bar').style.width = lvl3Members.length > 0 ? `${Math.min(100, lvl3Members.length * 20)}%` : '0%';
+
+      const activities = currentCustomer.teamActivity || [];
+      const actBox = document.getElementById('team-activity-list');
+
+      if (activities.length > 0) {
+        actBox.className = 'space-y-2';
+        actBox.innerHTML = activities.map(act => `
+          <div class="bg-white rounded-2xl p-3.5 card-shadow border border-pink-100 flex items-center justify-between text-left">
+            <div>
+              <p class="text-xs font-extrabold text-gray-900">${act.memberName} (Tier ${act.tier})</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">${act.planName} • Invested ₹${Number(act.invested).toLocaleString('en-IN')}</p>
+            </div>
+            <span class="text-xs font-black text-[#E91E63]">+₹${Number(act.commission).toLocaleString('en-IN')}</span>
+          </div>
+        `).join('');
+      } else if (lvl1Members.length > 0) {
+        actBox.className = 'space-y-2';
+        actBox.innerHTML = lvl1Members.map(m => `
+          <div class="bg-white rounded-2xl p-3.5 card-shadow border border-pink-100 flex items-center justify-between text-left">
+            <div>
+              <p class="text-xs font-extrabold text-gray-900">${m.name} (${m.phone.slice(0, 3)}***${m.phone.slice(-3)})</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">Level 1 Member • ID ${m.customerId || m.referralCode}</p>
+            </div>
+            <span class="text-xs font-extrabold text-[#E91E63]">Invested ₹${(m.totalInvested || 0).toLocaleString('en-IN')}</span>
+          </div>
+        `).join('');
+      } else {
+        actBox.className = 'bg-white rounded-3xl p-6 card-shadow border border-pink-100 text-center';
+        actBox.innerHTML = `
+          <div class="w-12 h-12 rounded-full bg-[#FCE4EC] text-[#E91E63] flex items-center justify-center mx-auto mb-2.5">
+            <i class="fa-solid fa-user-group"></i>
+          </div>
+          <p class="text-sm font-extrabold text-gray-900">No team activity yet</p>
+          <p class="text-xs text-gray-400 mt-1">Invite friends with your link to earn referral commissions whenever they buy a plan!</p>
+        `;
+      }
+    }
+
+    function selectCalcPlanPrice(price) {
+      selectedCalcPrice = price;
+      document.querySelectorAll('.calc-price-btn').forEach(btn => {
+        const btnPrice = Number(btn.getAttribute('data-calc-price'));
+        btn.className = btnPrice === price
+          ? 'calc-price-btn py-2.5 rounded-xl text-xs font-extrabold pink-btn-gradient text-white'
+          : 'calc-price-btn py-2.5 rounded-xl text-xs font-extrabold bg-white border border-pink-200 text-gray-800';
+      });
+
+      const l1 = Math.round(price * 0.40);
+      const l2 = Math.round(price * 0.03);
+      const l3 = Math.round(price * 0.01);
+      const total = l1 + l2 + l3;
+
+      const l1El = document.getElementById('calc-l1-amt');
+      const l2El = document.getElementById('calc-l2-amt');
+      const l3El = document.getElementById('calc-l3-amt');
+      const outEl = document.getElementById('calc-total-rebate');
+
+      if (l1El) l1El.textContent = `+₹${l1.toLocaleString('en-IN')}`;
+      if (l2El) l2El.textContent = `+₹${l2.toLocaleString('en-IN')}`;
+      if (l3El) l3El.textContent = `+₹${l3.toLocaleString('en-IN')}`;
+      if (outEl) outEl.textContent = `₹${total.toLocaleString('en-IN')}`;
+    }
+
+    function renderRealQrMatrix(dataText) {
+      const container = document.getElementById('real-qr-container');
+      if (!container) return;
+      const size = 25;
+      let hash = 2166136261;
+      for (let i = 0; i < dataText.length; i++) {
+        hash ^= dataText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const isFinder = (r, c) => {
+        const inTopLeft = r < 7 && c < 7;
+        const inTopRight = r < 7 && c >= size - 7;
+        const inBottomLeft = r >= size - 7 && c < 7;
+        return inTopLeft || inTopRight || inBottomLeft;
+      };
+
+      const finderPixel = (r, c) => {
+        const lr = r < 7 ? r : r - (size - 7);
+        const lc = c < 7 ? c : c - (size - 7);
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+        return false;
+      };
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let dark = false;
+          if (isFinder(r, c)) {
+            dark = finderPixel(r, c);
+          } else if (r === 6 || c === 6) {
+            dark = (r + c) % 2 === 0;
+          } else {
+            const idx = (r * size + c) % dataText.length;
+            const ch = dataText.charCodeAt(idx);
+            const mix = ((hash >>> ((r + c) % 16)) ^ (ch * (r + 3) + c * 17)) & 7;
+            dark = mix < 4;
+          }
+          if (dark) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#111827"/>`;
+          }
+        }
+      }
+
+      container.innerHTML = `<svg viewBox="-1 -1 ${size + 2} ${size + 2}" class="w-full h-full" shape-rendering="crispEdges"><rect x="-1" y="-1" width="${size + 2}" height="${size + 2}" fill="#FFFFFF"/>${rects}</svg>`;
+    }
+
+    function shareQrInvite() {
+      if (!currentCustomer) return;
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      const link = buildReferralUrl(code);
+      if (navigator.share) {
+        navigator.share({
+          title: 'Join Milkberry Partner Network',
+          text: getViralInviteText(),
+          url: link
+        }).catch(() => {});
+      } else {
+        copyInviteLink();
+      }
+    }
+
+    function inspectTeamLevel(lvl) {
+      if (lvl === 1) {
+        const count = document.getElementById('lvl1-count').textContent;
+        showToast(`Level 1 (40% Commission): ${count} direct team members`, 'info');
+      } else if (lvl === 2) {
+        const count = document.getElementById('lvl2-count').textContent;
+        showToast(`Level 2 (3% Commission): ${count} sub-team members`, 'info');
+      } else {
+        const count = document.getElementById('lvl3-count').textContent;
+        showToast(`Level 3 (1% Commission): ${count} extended team members`, 'info');
+      }
+    }
+
+    function saveBankDetails() {
+      if (!currentCustomer) return;
+      const updatedBank = { ...(currentCustomer.bankDetails || {}) };
+
+      if (currentPayoutTab === 'bank') {
+        const realName = document.getElementById('bank-real-name').value.trim();
+        const ifsc = document.getElementById('bank-ifsc').value.trim().toUpperCase();
+        const accountNumber = document.getElementById('bank-acc-num').value.trim();
+
+        if (!realName || !ifsc || !accountNumber) {
+          return showToast('Please enter Real Name, IFSC Code, and Account Number', 'error');
+        }
+        updatedBank.realName = realName;
+        updatedBank.ifsc = ifsc;
+        updatedBank.accountNumber = accountNumber;
+      } else {
+        const upiName = document.getElementById('upi-real-name').value.trim();
+        const upiId = document.getElementById('bank-upi-id').value.trim();
+
+        if (!upiName || !upiId) {
+          return showToast('Please enter Real Name and UPI ID only', 'error');
+        }
+        updatedBank.upiName = upiName;
+        if (!updatedBank.realName) updatedBank.realName = upiName;
+        updatedBank.upiId = upiId;
+      }
+
+      currentCustomer.bankDetails = updatedBank;
+      currentWithdrawMethod = currentPayoutTab;
+      saveCurrentCustomerState();
+      updateAllUI();
+      switchWithdrawMethod(currentPayoutTab);
+      showToast(currentPayoutTab === 'upi' ? 'UPI ID saved!' : 'Bank details saved!', 'success');
+      navigateTo('withdraw');
+    }
+
+    function saveQuickUpiFromWithdraw() {
+      if (!currentCustomer) return;
+      const upiName = document.getElementById('wd-quick-upi-name').value.trim();
+      const upiId = document.getElementById('wd-quick-upi-id').value.trim();
+
+      if (!upiName || !upiId) {
+        return showToast('Please enter Real Name and UPI ID', 'error');
+      }
+
+      currentCustomer.bankDetails = {
+        ...(currentCustomer.bankDetails || {}),
+        upiName,
+        realName: currentCustomer.bankDetails?.realName || upiName,
+        upiId
+      };
+      saveCurrentCustomerState();
+      updateAllUI();
+      showToast('UPI ID linked successfully!', 'success');
+    }
+
+    function switchWithdrawMethod(method) {
+      currentWithdrawMethod = method;
+      const btnBank = document.getElementById('wd-method-bank');
+      const btnUpi = document.getElementById('wd-method-upi');
+
+      if (method === 'bank') {
+        btnBank.className = 'py-2 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5';
+        btnUpi.className = 'py-2 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5';
+      } else {
+        btnUpi.className = 'py-2 rounded-full text-xs font-extrabold pink-btn-gradient text-white flex items-center justify-center gap-1.5';
+        btnBank.className = 'py-2 rounded-full text-xs font-extrabold text-[#AD1457] flex items-center justify-center gap-1.5';
+      }
+      renderWithdrawAccountBox();
+    }
+
+    function renderWithdrawAccountBox() {
+      const box = document.getElementById('wd-linked-account-box');
+      const inlineUpiForm = document.getElementById('wd-inline-upi-form');
+      const b = currentCustomer?.bankDetails || {};
+
+      if (currentWithdrawMethod === 'bank') {
+        inlineUpiForm.classList.add('hidden');
+        box.classList.remove('hidden');
+        if (b.accountNumber) {
+          box.innerHTML = `
+            <div class="text-left flex items-center justify-between">
+              <div>
+                <p class="text-xs font-extrabold text-gray-900">${b.realName}</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">A/C: ••••${b.accountNumber.slice(-4)} (${b.ifsc})</p>
+              </div>
+              <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Linked</span>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <p class="text-xs text-gray-500">No bank account linked yet.</p>
+            <button type="button" onclick="switchPayoutTab('bank'); navigateTo('bank');" class="mt-2.5 pink-btn-gradient text-white text-xs font-bold px-4 py-2 rounded-full">
+              + Bind Bank Details
+            </button>
+          `;
+        }
+      } else {
+        if (b.upiId) {
+          inlineUpiForm.classList.add('hidden');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="text-left flex items-center justify-between">
+              <div>
+                <p class="text-xs font-extrabold text-gray-900">${b.upiName || b.realName}</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">UPI ID: <strong class="text-[#E91E63]">${b.upiId}</strong></p>
+              </div>
+              <button type="button" onclick="switchPayoutTab('upi'); navigateTo('bank');" class="bg-pink-100 text-[#E91E63] text-[10px] font-bold px-2.5 py-1 rounded-full">Change UPI</button>
+            </div>
+          `;
+        } else {
+          box.classList.add('hidden');
+          inlineUpiForm.classList.remove('hidden');
+        }
+      }
+    }
+
+    function setWithdrawAll() {
+      if (!currentCustomer) return;
+      document.getElementById('wd-amount-input').value = currentCustomer.activeBalance || 0;
+    }
+
+    async function processWithdrawal() {
+      if (!currentCustomer) return;
+
+      const hasVipPass = Boolean((currentCustomer.vipLevel || 0) >= 1 || currentCustomer.hasVipPass);
+      if (!hasVipPass) {
+        return unlockVipPriorityPass();
+      }
+
+      const b = currentCustomer.bankDetails || {};
+      if (currentWithdrawMethod === 'bank' && !b.accountNumber) {
+        return showToast('Please bind your Bank Account first!', 'error');
+      }
+      if (currentWithdrawMethod === 'upi' && !b.upiId) {
+        return showToast('Please enter your Name and UPI ID first!', 'error');
+      }
+
+      const amount = Number(document.getElementById('wd-amount-input').value);
+      const pin = document.getElementById('wd-pin-input').value.trim();
+
+      if (!amount || amount < 100 || amount > 50000) {
+        return showToast('Withdrawal amount must be between ₹100 and ₹50,000', 'error');
+      }
+      if (amount > (currentCustomer.activeBalance || 0)) {
+        return showToast('Insufficient Withdrawable Balance!', 'error');
+      }
+      if (pin !== currentCustomer.withdrawalPin) {
+        return showToast('Invalid Withdrawal PIN!', 'error');
+      }
+
+      const wdId = 'WD-' + Date.now().toString().slice(-6);
+      const destination = currentWithdrawMethod === 'bank'
+        ? `Bank ••••${b.accountNumber.slice(-4)} (${b.ifsc})`
+        : `UPI (${b.upiId})`;
+
+      currentCustomer.activeBalance = (currentCustomer.activeBalance || 0) - amount;
+      const wdRecord = {
+        id: wdId,
+        amount,
+        method: destination,
+        status: 'In Processing',
+        date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      };
+      currentCustomer.withdrawals = [wdRecord, ...(currentCustomer.withdrawals || [])];
+
+      try {
+        await db.collection('withdrawals').doc(wdId).set({
+          id: wdId,
+          customer_id: currentCustomer.customerId || 'MB-1001',
+          customer_name: currentCustomer.name,
+          customer_phone: currentCustomer.phone,
+          amount,
+          payout_details: destination,
+          status: 'In Processing',
+          created_at: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (_) {}
+
+      saveCurrentCustomerState();
+      document.getElementById('wd-amount-input').value = '';
+      document.getElementById('wd-pin-input').value = '';
+      updateAllUI();
+
+      openSuccessModal({
+        badge: 'IN PROCESSING',
+        title: 'Withdrawal In Processing!',
+        desc: `Your withdrawal of ₹${amount.toLocaleString('en-IN')} is now In Processing to your ${currentWithdrawMethod.toUpperCase()}.`,
+        rows: [
+          { label: 'Customer ID', value: currentCustomer.customerId || 'MB-1001' },
+          { label: 'Request ID', value: '#' + wdId },
+          { label: 'Amount', value: '₹' + amount.toLocaleString('en-IN'), highlight: true },
+          { label: 'Payout To', value: destination },
+          { label: 'Status', value: 'In Processing', highlight: true }
+        ],
+        onSecondary: () => navigateTo('income')
+      });
+    }
+
+    function renderWithdrawalHistory() {
+      const list = document.getElementById('wd-history-list');
+      if (!list) return;
+      const items = currentCustomer?.withdrawals || [];
+      if (items.length === 0) {
+        list.className = 'text-center py-4 text-xs text-gray-400';
+        list.innerHTML = 'No withdrawal requests found.';
+        return;
+      }
+
+      list.className = 'space-y-2.5';
+      list.innerHTML = items.map(item => `
+        <div class="bg-[#FFF5F8] rounded-2xl p-3 border border-pink-100 flex items-center justify-between text-left">
+          <div>
+            <p class="text-xs font-extrabold text-gray-900">₹${Number(item.amount).toLocaleString('en-IN')} <span class="text-[10px] font-semibold text-gray-500">(${item.method})</span></p>
+            <p class="text-[10px] text-gray-400 mt-0.5">#${item.id} • ${item.date}</p>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${item.status || 'In Processing'}</span>
+        </div>
+      `).join('');
+    }
+
+    function openIncomeDetailsModal(category = 'all') {
+      if (!currentCustomer) return;
+      document.getElementById('income-details-modal').classList.remove('hidden');
+      document.getElementById('modal-total-income').textContent = `₹${(currentCustomer.totalIncome || 0).toFixed(2)}`;
+      document.getElementById('modal-avail-bal').textContent = `Avail: ₹${(currentCustomer.activeBalance || 0).toFixed(2)}`;
+
+      const ledger = currentCustomer.ledger || [];
+      const yieldSum = ledger.filter(i => i.category === 'yield').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const rechSum = ledger.filter(i => i.category === 'recharge').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const rebSum = ledger.filter(i => i.category === 'rebate').reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      document.getElementById('cat-yield-sum').textContent = `₹${yieldSum.toFixed(2)}`;
+      document.getElementById('cat-recharge-sum').textContent = `₹${rechSum.toFixed(2)}`;
+      document.getElementById('cat-rebate-sum').textContent = `₹${rebSum.toFixed(2)}`;
+
+      filterLedger(category);
+    }
+
+    function closeIncomeDetailsModal() {
+      document.getElementById('income-details-modal').classList.add('hidden');
+    }
+
+    function filterLedger(cat) {
+      ['all', 'yield', 'recharge', 'rebate'].forEach(p => {
+        const el = document.getElementById(`pill-${p}`);
+        if (el) {
+          el.className = p === cat
+            ? 'px-3 py-1.5 rounded-full text-[11px] font-bold pink-btn-gradient text-white'
+            : 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100';
+        }
+      });
+
+      const ledger = currentCustomer?.ledger || [];
+      const filtered = cat === 'all' ? ledger : ledger.filter(item => item.category === cat);
+      document.getElementById('ledger-count').textContent = filtered.length;
+
+      const listEl = document.getElementById('ledger-feed-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#FFF5F8] rounded-2xl p-6 text-center border border-pink-100">
+            <i class="fa-solid fa-sparkles text-[#E91E63] text-lg mb-1"></i>
+            <p class="text-xs font-extrabold text-gray-800">No entries in this category yet</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Buy a plan, spin the wheel, or invite friends to earn!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="bg-[#FFF5F8] rounded-2xl p-3 border border-pink-100 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-gray-900">${item.title}</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">#${item.id} • ${item.date}</p>
+          </div>
+          <span class="text-xs font-black text-emerald-600">+₹${Number(item.amount).toLocaleString('en-IN')}</span>
+        </div>
+      `).join('');
+    }
+
+    function openPersonalInfoModal() {
+      if (!currentCustomer) return;
+      document.getElementById('personal-info-modal').classList.remove('hidden');
+    }
+
+    function openWithdrawalDetailsModal() {
+      navigateTo('withdraw');
+    }
+
+    function openNotificationCenterModal() {
+      const cid = currentCustomer?.customerId || 'MB-1001';
+      openSuccessModal({
+        badge: 'NOTIFICATIONS',
+        title: 'Notification Center',
+        desc: 'Latest alerts for your Milkberry account.',
+        rows: [
+          { label: 'Customer ID', value: cid, highlight: true },
+          { label: '24h Daily Return', value: 'Auto-credits every 24h', highlight: true },
+          { label: 'Referral Bonus', value: '40% / 3% / 1% 3-Tier' },
+          { label: 'Support', value: '24/7 Telegram Desk' }
+        ],
+        onSecondary: () => navigateTo('income')
+      });
+    }
+
+    function downloadApkNotice() {
+      showToast('Milkberry Web App is ready to use on mobile browser!', 'info');
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    function copyInviteLink() {
+      if (!currentCustomer) return;
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      const link = buildReferralUrl(code);
+      copyTextToClipboard(link);
+      showToast(`Invite link copied! Code: ${code}`, 'success');
+    }
+
+    function shareInviteLink() {
+      if (!currentCustomer) return;
+      const code = currentCustomer.customerId || currentCustomer.referralCode;
+      const link = buildReferralUrl(code);
+      if (navigator.share) {
+        navigator.share({
+          title: 'Milkberry Ice Cream Rewards',
+          text: getViralInviteText(),
+          url: link
+        }).catch(() => {});
+      } else {
+        copyInviteLink();
+      }
+    }
+
+    function copyUserPhone() {
+      if (!currentCustomer) return;
+      copyTextToClipboard(currentCustomer.phone);
+      showToast('Mobile number copied!', 'success');
+    }
+
+    function toggleSupportWidget(forceState) {
+      const card = document.getElementById('support-popover-card');
+      if (!card) return;
+      if (typeof forceState === 'boolean') {
+        card.classList.toggle('hidden', !forceState);
+      } else {
+        card.classList.toggle('hidden');
+      }
+    }
+
+    function openTelegramSupport() {
+      toggleSupportWidget(false);
+      window.open(TELEGRAM_SUPPORT_URL, '_blank');
+    }
+
+    function openSuccessModal({ badge, title, desc, rows, onSecondary }) {
+      document.getElementById('success-modal-badge').textContent = badge || 'CONFIRMED';
+      document.getElementById('success-modal-title').textContent = title || 'Success!';
+      document.getElementById('success-modal-desc').textContent = desc || '';
+
+      const detailsBox = document.getElementById('success-modal-details');
+      detailsBox.innerHTML = (rows || []).map(r => `
+        <div class="flex items-center justify-between">
+          <span class="text-gray-500 font-medium">${r.label}</span>
+          <span class="font-extrabold ${r.highlight ? 'text-[#E91E63]' : 'text-gray-900'}">${r.value}</span>
+        </div>
+      `).join('');
+
+      const secBtn = document.getElementById('success-modal-secondary-btn');
+      secBtn.onclick = () => {
+        closeSuccessModal();
+        if (typeof onSecondary === 'function') onSecondary();
+      };
+
+      document.getElementById('action-success-modal').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('action-success-modal').classList.add('hidden');
+    }
+
+    function updateCutoffCountdown() {
+      const el = document.getElementById('cutoff-timer');
+      if (!el) return;
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight - now);
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      el.textContent = `${hrs}:${mins}:${secs}`;
+    }
+    setInterval(updateCutoffCountdown, 1000);
+    updateCutoffCountdown();
+  </script>
+</body>
+</html>
