@@ -319,8 +319,8 @@
                   <i class="fa-solid fa-wallet"></i>
                 </div>
                 <div>
-                  <h3 class="text-sm font-extrabold text-gray-900">Portfolio Balances</h3>
-                  <p class="text-[11px] text-gray-400 font-medium">Live Account Balance Ledger</p>
+                  <h3 class="text-sm font-extrabold text-gray-900">Plan Income</h3>
+                  <p class="text-[11px] text-gray-400 font-medium">Simple Plan Return Ledger</p>
                 </div>
               </div>
               <div class="bg-[#FCE4EC] text-[#C2185B] px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">
@@ -346,7 +346,7 @@
               </div>
               <div>
                 <p id="inc-total-income" class="text-lg font-black text-gray-900">₹0</p>
-                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Total Income</p>
+                <p class="text-[11px] text-gray-500 font-medium mt-0.5">Plan Income</p>
                 <button type="button" onclick="openIncomeDetailsModal('all')" class="text-[11px] font-bold text-[#E91E63] mt-1 inline-flex items-center gap-0.5">
                   Details <span class="text-[9px]">↗</span>
                 </button>
@@ -355,15 +355,15 @@
 
             <div class="bg-[#FFF5F8] rounded-2xl p-3 grid grid-cols-3 text-center border border-pink-100">
               <div>
-                <p class="text-[10px] text-gray-500 font-semibold">Active Packages</p>
+                <p class="text-[10px] text-gray-500 font-semibold">Active Plans</p>
                 <p id="inc-active-pkgs" class="text-xs font-extrabold text-gray-900 mt-0.5">0 Active</p>
               </div>
               <div>
-                <p class="text-[10px] text-gray-500 font-semibold">Daily Return</p>
+                <p class="text-[10px] text-gray-500 font-semibold">Daily Plan Return</p>
                 <p id="inc-daily-return" class="text-xs font-extrabold text-[#E91E63] mt-0.5">+₹0/day</p>
               </div>
               <div>
-                <p class="text-[10px] text-gray-500 font-semibold">Total Invested</p>
+                <p class="text-[10px] text-gray-500 font-semibold">Plan Invested</p>
                 <p id="inc-total-invested" class="text-xs font-extrabold text-gray-900 mt-0.5">₹0</p>
               </div>
             </div>
@@ -546,7 +546,7 @@
                     <div class="flex items-center justify-between">
                       <p class="text-xs font-extrabold text-gray-900"><span id="lvl1-count">0</span> members</p>
                       <span class="bg-[#FCE4EC] text-[#E91E63] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">40% commission</span>
-                    </div> 
+                    </div>
                     <div class="w-full h-1.5 bg-pink-50 rounded-full my-2 overflow-hidden">
                       <div id="lvl1-bar" class="h-full pink-gradient rounded-full" style="width: 0%"></div>
                     </div>
@@ -1033,7 +1033,7 @@
 
             <p class="text-[11px] text-gray-500 flex items-center gap-1.5">
               <i class="fa-solid fa-circle-info text-[#E91E63]"></i>
-              <span>Instant SunPay checkout • Minimum ₹100 • Maximum ₹100,000</span>
+              <span>Instant checkout • Minimum ₹100 • Maximum ₹100,000</span>
             </p>
 
             <div class="grid grid-cols-3 gap-2.5">
@@ -1059,11 +1059,11 @@
             <div class="space-y-2.5 text-xs text-gray-600">
               <div class="flex items-center gap-2.5">
                 <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
-                <span>Select amount and tap Continue to open SunPay payment gateway.</span>
+                <span>Select amount and tap Continue to open payment gateway.</span>
               </div>
               <div class="flex items-center gap-2.5">
                 <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">2</span>
-                <span>Complete UPI / payment on the SunPay checkout screen.</span>
+                <span>Complete UPI / payment on the checkout screen.</span>
               </div>
               <div class="flex items-center gap-2.5">
                 <span class="w-5 h-5 rounded-full bg-[#FCE4EC] text-[#AD1457] text-[10px] font-black flex items-center justify-center shrink-0">3</span>
@@ -1111,7 +1111,7 @@
               </div>
               <div>
                 <p class="text-xs font-black tracking-wide text-amber-200"><i class="fa-solid fa-lock"></i> VIP WITHDRAWAL SECURITY LOCK</p>
-                <p class="text-[11px] text-pink-100 mt-0.5 leading-snug">A VIP Pass is required to withdraw. Recharge ₹800 via SunPay to unlock withdrawals.</p>
+                <p class="text-[11px] text-pink-100 mt-0.5 leading-snug">A VIP Pass is required to withdraw. Recharge ₹800 to unlock withdrawals.</p>
               </div>
             </div>
             <button type="button" onclick="openVipSecurityLockModal()" class="w-full py-2.5 px-4 rounded-2xl gold-btn-gradient text-gray-900 font-black text-xs flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] transition-transform">
@@ -1314,7 +1314,7 @@
           </div>
           <div>
             <h3 class="text-sm font-extrabold text-gray-900">Income Details</h3>
-            <p class="text-[10px] text-gray-400">Live source &amp; breakdown tracker</p>
+            <p class="text-[10px] text-gray-400">Simple plan return ledger</p>
           </div>
         </div>
         <button type="button" onclick="closeIncomeDetailsModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
@@ -1342,7 +1342,7 @@
           <div class="grid grid-cols-3 gap-2 text-center">
             <button type="button" onclick="filterLedger('yield')" class="p-2.5 rounded-2xl border border-pink-100 bg-white">
               <i class="fa-solid fa-bolt text-[#E91E63] text-sm"></i>
-              <p class="text-[11px] font-extrabold text-gray-900 mt-1">Daily Yield</p>
+              <p class="text-[11px] font-extrabold text-gray-900 mt-1">Plan Yield</p>
               <p id="cat-yield-sum" class="text-[11px] font-black text-[#E91E63] mt-1">₹0.00</p>
             </button>
             <button type="button" onclick="filterLedger('recharge')" class="p-2.5 rounded-2xl border border-pink-100 bg-white">
@@ -1360,7 +1360,7 @@
 
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="filterLedger('all')" id="pill-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold pink-btn-gradient text-white">All Sources</button>
-          <button type="button" onclick="filterLedger('yield')" id="pill-yield" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Yields</button>
+          <button type="button" onclick="filterLedger('yield')" id="pill-yield" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Plan Yields</button>
           <button type="button" onclick="filterLedger('recharge')" id="pill-recharge" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Recharge</button>
           <button type="button" onclick="filterLedger('rebate')" id="pill-rebate" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#FFF5F8] text-[#AD1457] border border-pink-100">Rebates</button>
         </div>
@@ -1439,7 +1439,7 @@
 
       <div class="bg-[#FFF5F8] border border-pink-100 rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-gray-500 font-medium">Selected Tier:</span>
+          <span class="text-gray-500 font-medium">Selected Plan:</span>
           <span id="cpp-selected-tier" class="font-extrabold text-gray-900 text-right">Plan</span>
         </div>
         <div class="flex items-center justify-between">
@@ -1447,7 +1447,7 @@
           <span id="cpp-purchase-price" class="font-extrabold text-[#AD1457]">₹800</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-gray-500 font-medium">Daily Income Reward:</span>
+          <span class="text-gray-500 font-medium">Daily Plan Return:</span>
           <span id="cpp-daily-reward" class="font-extrabold text-emerald-600">+₹3,693 / day</span>
         </div>
         <div class="flex items-center justify-between pb-2 border-b border-pink-100">
@@ -1455,7 +1455,7 @@
           <span id="cpp-duration" class="font-extrabold text-gray-900">1 Days</span>
         </div>
         <div class="flex items-center justify-between pt-0.5">
-          <span class="font-extrabold text-gray-900">Total Collectable:</span>
+          <span class="font-extrabold text-gray-900">Total Plan Return:</span>
           <span id="cpp-total-collectable" class="text-sm font-black text-[#AD1457]">₹3,693</span>
         </div>
       </div>
@@ -1526,7 +1526,7 @@
         <div class="pt-1 space-y-2">
           <button type="button" onclick="goTo800RechargeToUnlock()" class="w-full py-3.5 px-4 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform whitespace-nowrap">
             <i class="fa-solid fa-bolt text-amber-300 shrink-0"></i>
-            <span>Recharge Wallet via SunPay &amp; Unlock Pass</span>
+            <span>Recharge Wallet &amp; Unlock Pass</span>
           </button>
           <button type="button" onclick="closeVipSecurityLockModal()" class="w-full py-1.5 text-[11px] font-bold text-gray-400 hover:text-gray-600">
             I'll do this later
@@ -2196,10 +2196,10 @@
 
           newLedgerItems.push({
             id: 'YLD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
-            title: `24h Daily Yield: ${pkg.name} (${eligibleDays}d)`,
+            title: `Plan Return: ${pkg.name} (${eligibleDays}d)`,
             category: 'yield',
             amount: payout,
-            type: 'DAILY YIELD',
+            type: 'PLAN RETURN',
             date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
           });
         }
@@ -2224,9 +2224,9 @@
       const credited = settle24HourReturns(true);
       updateAllUI();
       if (credited > 0) {
-        showToast(`+24 Hours Settled! ₹${credited.toLocaleString('en-IN')} added to Active Balance & Total Income!`, 'success');
+        showToast(`+24 Hours Settled! ₹${credited.toLocaleString('en-IN')} plan return credited!`, 'success');
       } else {
-        showToast('All active packages have completed their cycle.', 'info');
+        showToast('All active plans have completed their cycle.', 'info');
       }
     }
 
@@ -2244,8 +2244,8 @@
       updateAllUI();
       showToast(
         credited > 0
-          ? `Refreshed! +₹${credited.toLocaleString('en-IN')} 24h return credited.`
-          : 'Portfolio balances refreshed!',
+          ? `Refreshed! +₹${credited.toLocaleString('en-IN')} plan return credited.`
+          : 'Plan income refreshed!',
         'success'
       );
     }
@@ -2360,13 +2360,13 @@
                 <i class="fa-solid fa-box-open"></i>
               </div>
             </div>
-            <h3 class="text-base font-extrabold text-gray-900">No Packages Yet</h3>
+            <h3 class="text-base font-extrabold text-gray-900">No Plans Yet</h3>
             <p class="text-xs text-gray-400 max-w-[240px] mx-auto leading-relaxed">
-              You haven't purchased any package yet. Explore our packages and start earning daily returns.
+              You haven't purchased any plan yet. Buy a plan to start earning simple daily plan returns.
             </p>
             <div class="pt-1">
               <button type="button" onclick="navigateTo('home')" class="pink-btn-gradient text-white text-xs font-extrabold px-6 py-3 rounded-full inline-flex items-center gap-2 active:scale-95 transition-transform">
-                <span>Explore Packages</span>
+                <span>Explore Plans</span>
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
             </div>
@@ -2378,7 +2378,7 @@
       container.innerHTML = `
         <div class="space-y-3">
           <div class="flex items-center justify-between px-1">
-            <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">My Purchased Packages (${pkgs.length})</h3>
+            <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">Active Plans (${pkgs.length})</h3>
             <button type="button" onclick="simulate24Hours()" class="bg-[#FCE4EC] text-[#AD1457] text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-pink-200 active:scale-95">
               <i class="fa-solid fa-forward-fast"></i> Simulate +24h Return
             </button>
@@ -2386,6 +2386,7 @@
           ${pkgs.map(pkg => {
             const settled = pkg.settledDays || 0;
             const isCompleted = pkg.status === 'Completed' || settled >= pkg.days;
+            const totalPlanReturn = Number(pkg.total || (pkg.daily * pkg.days));
             return `
               <div class="bg-white rounded-2xl p-4 card-shadow border border-pink-100 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -2394,7 +2395,7 @@
                   </div>
                   <div>
                     <h4 class="text-xs font-extrabold text-gray-900">${pkg.name}</h4>
-                    <p class="text-[11px] text-gray-500 mt-0.5">Daily: <strong class="text-[#E91E63]">₹${Number(pkg.daily).toLocaleString('en-IN')}</strong> • Settled: <strong>${settled}/${pkg.days}d</strong></p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Daily: <strong class="text-[#E91E63]">₹${Number(pkg.daily).toLocaleString('en-IN')}</strong> • Total: <strong>₹${totalPlanReturn.toLocaleString('en-IN')}</strong> • Day <strong>${settled}/${pkg.days}</strong></p>
                     <p class="text-[10px] text-gray-400 mt-0.5">Order #${pkg.orderId || 'MB'} • ${pkg.purchasedAt}</p>
                   </div>
                 </div>
@@ -2574,11 +2575,6 @@
       currentCustomer.totalInvested = (currentCustomer.totalInvested || 0) + plan.price;
       currentCustomer.spinsLeft = (currentCustomer.spinsLeft || 0) + 1;
 
-      if (plan.price >= 800) {
-        currentCustomer.vipLevel = Math.max(currentCustomer.vipLevel || 0, 1);
-        currentCustomer.hasVipPass = true;
-      }
-
       const orderId = 'MB-' + now.toString().slice(-6);
       const newOrder = {
         orderId,
@@ -2606,23 +2602,18 @@
       }, ...(currentCustomer.ledger || [])];
 
       saveCurrentCustomerState();
-      distributeMultiTierCommission(currentCustomer.phone, currentCustomer.name, plan.price, plan.name);
-      const refreshedMap = getAllCustomersMap();
-      if (refreshedMap[currentCustomer.phone]) {
-        currentCustomer = refreshedMap[currentCustomer.phone];
-      }
       renderPlans();
       updateAllUI();
 
       openSuccessModal({
         badge: 'PLAN ACTIVATED',
         title: 'Plan Purchased Successfully!',
-        desc: `${plan.name} is now active. Daily return of ₹${plan.daily.toLocaleString('en-IN')} credits every 24 hours.`,
+        desc: `${plan.name} is active with a simple return of ₹${plan.daily.toLocaleString('en-IN')}/day for ${plan.days} day${plan.days > 1 ? 's' : ''}.`,
         rows: [
           { label: 'Order ID', value: '#' + orderId },
-          { label: 'Plan Amount Paid', value: '₹' + plan.price.toLocaleString('en-IN') },
-          { label: 'Return After 24 Hours', value: '+₹' + plan.daily.toLocaleString('en-IN') + '/day', highlight: true },
-          { label: 'Bonus Earned', value: '+1 Lucky Spin', highlight: true },
+          { label: 'Plan Price', value: '₹' + plan.price.toLocaleString('en-IN') },
+          { label: 'Daily Return', value: '+₹' + plan.daily.toLocaleString('en-IN') + '/day', highlight: true },
+          { label: 'Total Plan Return', value: '₹' + plan.total.toLocaleString('en-IN'), highlight: true },
           { label: 'Remaining Recharge Bal', value: '₹' + currentCustomer.rechargeBalance.toLocaleString('en-IN') }
         ],
         onSecondary: () => navigateTo('income')
@@ -2785,7 +2776,7 @@
 
       if (shortfall > 0) {
         shortBanner.className = 'bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] font-bold text-amber-800 flex items-center gap-1.5';
-        shortText.textContent = `Short by ₹${shortfall.toFixed(2)}. Recharge via SunPay required.`;
+        shortText.textContent = `Short by ₹${shortfall.toFixed(2)}. Recharge required.`;
       } else {
         shortBanner.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] font-bold text-emerald-800 flex items-center gap-1.5';
         shortText.textContent = '₹800+ recharge balance available! Tap below to unlock VIP Pass.';
@@ -2805,7 +2796,7 @@
       saveCurrentCustomerState();
       selectRechargeAmount(800);
       navigateTo('recharge');
-      showToast('₹800 recharge selected! Complete ₹800 SunPay recharge to unlock withdrawal.', 'info');
+      showToast('₹800 recharge selected! Complete ₹800 recharge to unlock withdrawal.', 'info');
     }
 
     function unlockVipPriorityPass() {
@@ -2844,7 +2835,7 @@
       const btn = document.getElementById('btn-do-recharge');
       const oldHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span>Opening SunPay...</span><i class="fa-solid fa-spinner fa-spin text-xs"></i>';
+      btn.innerHTML = '<span>Processing...</span><i class="fa-solid fa-spinner fa-spin text-xs"></i>';
 
       try {
         await syncCustomerToFirestore(currentCustomer);
@@ -2867,11 +2858,11 @@
 
         btn.disabled = false;
         btn.innerHTML = oldHtml;
-        showToast(data.error || 'Could not start SunPay payment. Check Vercel env keys.', 'error');
+        showToast(data.error || 'Could not start payment. Check Vercel env keys.', 'error');
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
-        showToast(err.message || 'Network error starting SunPay payin.', 'error');
+        showToast(err.message || 'Network error starting payment.', 'error');
       }
     }
 
