@@ -1305,6 +1305,109 @@
     </div>
   </div>
 
+  <!-- Incomplete Transaction / Return Prompt Popup Modal -->
+  <div id="incomplete-tx-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-[2px] z-[62] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[375px] rounded-[28px] overflow-hidden shadow-2xl border border-pink-100">
+      <div class="bg-gradient-to-r from-[#FF5252] via-[#E91E63] to-[#AD1457] px-5 py-4 text-center text-white relative">
+        <button type="button" onclick="continuePendingTransactionFromModal()" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center absolute top-3.5 right-3.5 active:scale-90">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+        <p class="text-sm font-black tracking-wide">Transaction Not Completed</p>
+      </div>
+
+      <div class="p-5 text-center space-y-3.5">
+        <div class="bg-[#FFF5F8] border border-pink-100 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="text-left min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Order Number</p>
+            <p id="itx-order-id" class="text-xs font-black text-gray-900 truncate mt-0.5">MB-DEP-000000</p>
+          </div>
+          <button type="button" onclick="copyPendingOrderId()" class="w-8 h-8 rounded-xl bg-white border border-pink-200 text-[#E91E63] flex items-center justify-center shrink-0 active:scale-95" title="Copy Order ID">
+            <i class="fa-regular fa-copy text-xs"></i>
+          </button>
+        </div>
+
+        <p class="text-xs font-bold text-gray-800 leading-relaxed">
+          Please complete the transaction! You still have an unfinished payment order.
+        </p>
+
+        <div class="bg-[#FFF5F8] rounded-2xl py-2.5 px-4 border border-pink-100">
+          <p class="text-[11px] font-semibold text-gray-500">Deposit Amount</p>
+          <p id="itx-amount" class="text-xl font-black text-[#E91E63] mt-0.5">₹800.00</p>
+          <p id="itx-timer" class="text-xs font-black text-amber-600 mt-0.5">14:47</p>
+        </div>
+
+        <button type="button" onclick="continuePendingTransactionFromModal()" class="w-full py-3 px-4 rounded-2xl pink-btn-gradient text-white text-xs font-extrabold shadow-md active:scale-[0.98] transition-transform">
+          <div>Continue to Payment</div>
+          <div class="text-[10px] font-semibold text-pink-100 mt-0.5">I want to complete this transaction</div>
+        </button>
+
+        <button type="button" onclick="openCancelReasonFromModal()" class="w-full py-2.5 px-4 rounded-2xl bg-white border border-pink-200 text-[#AD1457] text-xs font-extrabold active:scale-[0.98] transition-transform">
+          <div>Cancel &amp; Give Reason</div>
+          <div class="text-[10px] font-semibold text-gray-500 mt-0.5">Select reason to re-enable payment button</div>
+        </button>
+
+        <p class="text-[11px] text-gray-500 pt-0.5">
+          Want to cancel this order?
+          <button type="button" onclick="openCancelReasonFromModal()" class="font-extrabold text-[#E91E63] underline ml-0.5">Give Reason</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Reason Bottom Sheet / Modal (Re-enables Recharge Button Once Reason Is Given) -->
+  <div id="cancel-reason-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-[2px] z-[65] flex items-end justify-center sm:items-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[440px] sm:max-w-[390px] rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl border border-pink-100 space-y-4">
+      <div class="text-center space-y-1">
+        <p class="text-xs font-black text-gray-900 leading-snug">
+          If you have successfully transferred funds, please do not cancel the transaction!
+        </p>
+        <p class="text-[11px] font-semibold text-[#AD1457]">
+          Please select a reason below so the payment button becomes clickable again.
+        </p>
+      </div>
+
+      <div id="cancel-reason-options" class="space-y-2 text-left text-xs">
+        <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#FFF5F8] border border-pink-100 cursor-pointer">
+          <input type="radio" name="tx_cancel_reason" value="I don't want to continue payment" onchange="handleReasonRadioChange(this.value)" class="accent-[#E91E63] w-4 h-4" />
+          <span class="font-semibold text-gray-800">I don't want to continue payment</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#FFF5F8] border border-pink-100 cursor-pointer">
+          <input type="radio" name="tx_cancel_reason" value="Want to use another payment method" onchange="handleReasonRadioChange(this.value)" class="accent-[#E91E63] w-4 h-4" />
+          <span class="font-semibold text-gray-800">Want to use another payment method</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#FFF5F8] border border-pink-100 cursor-pointer">
+          <input type="radio" name="tx_cancel_reason" value="Bank system is under maintenance" onchange="handleReasonRadioChange(this.value)" class="accent-[#E91E63] w-4 h-4" />
+          <span class="font-semibold text-gray-800">Bank system is under maintenance</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#FFF5F8] border border-pink-100 cursor-pointer">
+          <input type="radio" name="tx_cancel_reason" value="UPI payment error" onchange="handleReasonRadioChange(this.value)" class="accent-[#E91E63] w-4 h-4" />
+          <span class="font-semibold text-gray-800">UPI payment error</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#FFF5F8] border border-pink-100 cursor-pointer">
+          <input type="radio" name="tx_cancel_reason" value="Other reasons" onchange="handleReasonRadioChange(this.value)" class="accent-[#E91E63] w-4 h-4" />
+          <span class="font-semibold text-gray-800">Other reasons</span>
+        </label>
+      </div>
+
+      <div id="other-reason-input-wrap" class="hidden">
+        <textarea id="other-reason-text" rows="2" placeholder="Please fill in other reasons..." class="w-full px-3.5 py-2.5 bg-[#FFF5F8] border border-pink-200 rounded-2xl text-xs font-medium text-gray-800 focus:outline-none focus:border-[#E91E63]"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="continuePendingTransactionFromModal()" class="py-3 px-3 rounded-2xl bg-white border border-pink-200 text-[#E91E63] font-extrabold text-xs active:scale-95">
+          I have paid
+        </button>
+        <button type="button" onclick="submitCancelReasonAndUnlockButton()" class="py-3 px-3 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs shadow-md active:scale-95">
+          Confirm Reason
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="income-details-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-[400px] rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
       <div class="p-4 flex items-center justify-between border-b border-pink-50">
@@ -1573,6 +1676,7 @@
 
     const USERS_STORAGE_KEY = 'milkberry_customers_v2';
     const SESSION_PHONE_KEY = 'milkberry_session_phone_v2';
+    const PENDING_TX_STORAGE_KEY = 'milkberry_pending_payin_v1';
     const DAY_MS = 24 * 60 * 60 * 1000;
     const TELEGRAM_SUPPORT_URL = 'https://t.me/milkberry_customersupport/?text=*NEED_HELP';
 
@@ -1657,6 +1761,8 @@
     let wheelRotation = 0;
     let centerRewardIdx = 0;
     let selectedCalcPrice = 800;
+    let pendingTxCountdownInterval = null;
+    let rechargeButtonLockedByPendingTx = false;
 
     const CENTER_REWARDS = [
       { user: 'User 96****62', badge: 'REWARD', text: 'won ₹250 on Lucky Wheel' },
@@ -1702,6 +1808,166 @@
         toast.classList.add('opacity-0', 'translate-y-[-10px]');
         setTimeout(() => toast.remove(), 300);
       }, 2800);
+    }
+
+    function getPendingTransaction() {
+      try {
+        const raw = localStorage.getItem(PENDING_TX_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.orderId || !parsed.expiresAt) return null;
+        if (Date.now() > Number(parsed.expiresAt)) {
+          localStorage.removeItem(PENDING_TX_STORAGE_KEY);
+          return null;
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function savePendingTransaction(txObj) {
+      try {
+        localStorage.setItem(PENDING_TX_STORAGE_KEY, JSON.stringify(txObj));
+      } catch (_) {}
+    }
+
+    function clearPendingTransaction() {
+      try {
+        localStorage.removeItem(PENDING_TX_STORAGE_KEY);
+      } catch (_) {}
+      if (pendingTxCountdownInterval) {
+        clearInterval(pendingTxCountdownInterval);
+        pendingTxCountdownInterval = null;
+      }
+    }
+
+    function setRechargeButtonLockedState(locked) {
+      rechargeButtonLockedByPendingTx = Boolean(locked);
+      const btn = document.getElementById('btn-do-recharge');
+      if (!btn) return;
+      if (rechargeButtonLockedByPendingTx) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      syncContinueRechargeButton();
+    }
+
+    function formatRemainingSeconds(msLeft) {
+      const totalSec = Math.max(0, Math.floor(msLeft / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function openIncompleteTransactionModal(tx) {
+      const pending = tx || getPendingTransaction();
+      if (!pending) return;
+
+      document.getElementById('itx-order-id').textContent = pending.orderId;
+      document.getElementById('itx-amount').textContent = `₹${Number(pending.amount || 0).toFixed(2)}`;
+
+      const updateTimerLabel = () => {
+        const current = getPendingTransaction();
+        if (!current) {
+          document.getElementById('incomplete-tx-modal').classList.add('hidden');
+          setRechargeButtonLockedState(false);
+          return;
+        }
+        const leftMs = Math.max(0, Number(current.expiresAt) - Date.now());
+        document.getElementById('itx-timer').textContent = formatRemainingSeconds(leftMs);
+        if (leftMs <= 0) {
+          clearPendingTransaction();
+          document.getElementById('incomplete-tx-modal').classList.add('hidden');
+          setRechargeButtonLockedState(false);
+        }
+      };
+
+      updateTimerLabel();
+      if (pendingTxCountdownInterval) clearInterval(pendingTxCountdownInterval);
+      pendingTxCountdownInterval = setInterval(updateTimerLabel, 1000);
+
+      document.getElementById('incomplete-tx-modal').classList.remove('hidden');
+    }
+
+    function continuePendingTransactionFromModal() {
+      const pending = getPendingTransaction();
+      document.getElementById('incomplete-tx-modal').classList.add('hidden');
+      document.getElementById('cancel-reason-modal').classList.add('hidden');
+
+      if (pending && pending.paymentUrl) {
+        showToast('Opening payment screen to complete transaction...', 'info');
+        window.location.href = pending.paymentUrl;
+      } else {
+        setRechargeButtonLockedState(false);
+        showToast('Please complete your transaction.', 'info');
+      }
+    }
+
+    function copyPendingOrderId() {
+      const pending = getPendingTransaction();
+      if (!pending || !pending.orderId) return;
+      copyTextToClipboard(pending.orderId);
+      showToast(`Order ${pending.orderId} copied!`, 'success');
+    }
+
+    function openCancelReasonFromModal() {
+      document.getElementById('incomplete-tx-modal').classList.add('hidden');
+      const radios = document.querySelectorAll('input[name="tx_cancel_reason"]');
+      radios.forEach(r => { r.checked = false; });
+      const otherWrap = document.getElementById('other-reason-input-wrap');
+      const otherTxt = document.getElementById('other-reason-text');
+      if (otherWrap) otherWrap.classList.add('hidden');
+      if (otherTxt) otherTxt.value = '';
+      document.getElementById('cancel-reason-modal').classList.remove('hidden');
+    }
+
+    function handleReasonRadioChange(val) {
+      const otherWrap = document.getElementById('other-reason-input-wrap');
+      if (!otherWrap) return;
+      if (val === 'Other reasons') {
+        otherWrap.classList.remove('hidden');
+      } else {
+        otherWrap.classList.add('hidden');
+      }
+    }
+
+    function submitCancelReasonAndUnlockButton() {
+      const selected = document.querySelector('input[name="tx_cancel_reason"]:checked');
+      if (!selected) {
+        return showToast('Please select a reason first!', 'error');
+      }
+      let finalReason = selected.value;
+      if (finalReason === 'Other reasons') {
+        const customReason = (document.getElementById('other-reason-text').value || '').trim();
+        if (!customReason) {
+          return showToast('Please fill in your reason!', 'error');
+        }
+        finalReason = customReason;
+      }
+
+      const pending = getPendingTransaction();
+      if (pending && currentCustomer) {
+        currentCustomer.ledger = [{
+          id: pending.orderId,
+          title: `Payment Cancelled (${finalReason})`,
+          category: 'recharge',
+          amount: Number(pending.amount || 0),
+          type: 'CANCELLED',
+          date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+        }, ...(currentCustomer.ledger || [])].slice(0, 100);
+        saveCurrentCustomerState();
+      }
+
+      clearPendingTransaction();
+      document.getElementById('cancel-reason-modal').classList.add('hidden');
+      setRechargeButtonLockedState(false);
+      showToast('Reason saved! Payment button is clickable again.', 'success');
     }
 
     function getAllCustomersMap() {
@@ -1872,6 +2138,8 @@
           }
           const st = String(dep.status || '').toUpperCase();
           if (st === 'SUCCESS' || st === 'PAID') {
+            clearPendingTransaction();
+            setRechargeButtonLockedState(false);
             showToast(`Payment confirmed! ₹${Number(dep.amount || 0).toLocaleString('en-IN')} credited.`, 'success');
           } else {
             showToast(`Payment order ${paidOrder} status: ${dep.status || 'PENDING'}`, 'info');
@@ -1882,6 +2150,16 @@
       const cleanUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
     }
+
+    window.addEventListener('pageshow', () => {
+      if (!currentCustomer) return;
+      const pending = getPendingTransaction();
+      if (pending) {
+        setRechargeButtonLockedState(true);
+        navigateTo('recharge');
+        openIncompleteTransactionModal(pending);
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(async () => {
@@ -1901,6 +2179,13 @@
           await checkPaidOrderReturn();
           settle24HourReturns(false);
           enterMainApp();
+
+          const pending = getPendingTransaction();
+          if (pending) {
+            setRechargeButtonLockedState(true);
+            navigateTo('recharge');
+            openIncompleteTransactionModal(pending);
+          }
         } else {
           sessionStorage.removeItem(SESSION_PHONE_KEY);
           document.getElementById('auth-view').classList.remove('hidden');
@@ -2139,6 +2424,13 @@
         'success'
       );
       enterMainApp();
+
+      const pending = getPendingTransaction();
+      if (pending) {
+        setRechargeButtonLockedState(true);
+        navigateTo('recharge');
+        openIncompleteTransactionModal(pending);
+      }
     }
 
     function handleLogout() {
@@ -2301,6 +2593,8 @@
       const wdAvailEl = document.getElementById('wd-avail-bal');
       if (wdAvailEl) wdAvailEl.textContent = `₹${(c.activeBalance || 0).toFixed(2)}`;
 
+      const hasPending = Boolean(getPendingTransaction());
+      setRechargeButtonLockedState(hasPending);
       syncContinueRechargeButton();
       renderRecentDepositRequests();
       renderWithdrawVipLockState();
@@ -2331,6 +2625,12 @@
         updateAllUI();
       } else if (pageId === 'withdraw') {
         syncWithdrawalsFromFirestore().then(() => updateAllUI());
+      } else if (pageId === 'recharge') {
+        updateAllUI();
+        const pending = getPendingTransaction();
+        if (pending) {
+          openIncompleteTransactionModal(pending);
+        }
       }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -2713,7 +3013,11 @@
       const lbl = document.getElementById('btn-do-recharge-label');
       if (!inp || !lbl) return;
       const amt = Number(inp.value) || 0;
-      lbl.textContent = `Continue ₹${amt.toLocaleString('en-IN')}`;
+      if (rechargeButtonLockedByPendingTx) {
+        lbl.textContent = `Complete Pending ₹${amt.toLocaleString('en-IN')}`;
+      } else {
+        lbl.textContent = `Continue ₹${amt.toLocaleString('en-IN')}`;
+      }
     }
 
     function renderRecentDepositRequests() {
@@ -2827,6 +3131,14 @@
 
     async function processRecharge() {
       if (!currentCustomer) return;
+
+      const existingPending = getPendingTransaction();
+      if (existingPending) {
+        setRechargeButtonLockedState(true);
+        openIncompleteTransactionModal(existingPending);
+        return;
+      }
+
       const amt = Number(document.getElementById('recharge-amount-input').value);
       if (!amt || amt < 100 || amt > 100000) {
         return showToast('Recharge amount must be between ₹100 and ₹100,000', 'error');
@@ -2852,6 +3164,14 @@
 
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.paymentUrl) {
+          const orderId = data.orderId || data.order_id || ('MB-DEP-' + Date.now().toString().slice(-8));
+          savePendingTransaction({
+            orderId,
+            amount: amt,
+            paymentUrl: data.paymentUrl,
+            expiresAt: Date.now() + (15 * 60 * 1000)
+          });
+          setRechargeButtonLockedState(true);
           window.location.href = data.paymentUrl;
           return;
         }
