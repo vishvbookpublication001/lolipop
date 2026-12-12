@@ -96,6 +96,7 @@
               <th class="py-2 pr-3">Customer ID</th>
               <th class="py-2 pr-3">Amount</th>
               <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Cancel / Note Reason</th>
             </tr>
           </thead>
           <tbody id="depTableBody" class="divide-y divide-slate-800/70"></tbody>
@@ -212,14 +213,35 @@
         `;
       }).join('') || '<tr><td colspan="6" class="py-3 text-slate-400">Koi withdrawal request nahi mili.</td></tr>';
 
-      document.getElementById('depTableBody').innerHTML = deposits.map((d) => `
-        <tr>
-          <td class="py-2 pr-3 font-mono">${d.order_id || d.docId || '-'}</td>
-          <td class="py-2 pr-3">${d.customer_id || '-'}</td>
-          <td class="py-2 pr-3">₹${Number(d.amount || 0).toLocaleString('en-IN')}</td>
-          <td class="py-2 pr-3">${d.status || '-'}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4" class="py-3 text-slate-400">Koi deposit nahi mila.</td></tr>';
+      document.getElementById('depTableBody').innerHTML = deposits.map((d) => {
+        const rawStatus = String(d.status || 'Pending');
+        const stLower = rawStatus.toLowerCase();
+        const isCancelled = stLower.includes('cancel') || stLower.includes('fail') || stLower.includes('reject');
+        const isPaid = stLower === 'success' || stLower === 'paid';
+
+        let badgeClass = 'bg-amber-500/20 text-amber-300';
+        let label = rawStatus;
+
+        if (isCancelled) {
+          badgeClass = 'bg-rose-500/20 text-rose-300';
+          label = 'Cancelled';
+        } else if (isPaid) {
+          badgeClass = 'bg-emerald-500/20 text-emerald-300';
+          label = 'Paid';
+        }
+
+        const reason = d.cancel_reason || d.reason || d.remark || d.note || '-';
+
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-mono">${d.order_id || d.docId || '-'}</td>
+            <td class="py-2 pr-3">${d.customer_id || '-'}</td>
+            <td class="py-2 pr-3 font-semibold">₹${Number(d.amount || 0).toLocaleString('en-IN')}</td>
+            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded ${badgeClass}">${label}</span></td>
+            <td class="py-2 pr-3 text-slate-300">${reason}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">Koi deposit nahi mila.</td></tr>';
 
       document.getElementById('custTableBody').innerHTML = customers.map((c) => {
         const withdrawableBal = Number(c.withdrawable_balance ?? c.active_balance ?? c.profit_balance ?? 0);
