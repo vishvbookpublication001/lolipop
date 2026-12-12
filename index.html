@@ -1401,7 +1401,7 @@
         <button type="button" onclick="continuePendingTransactionFromModal()" class="py-3 px-3 rounded-2xl bg-white border border-pink-200 text-[#E91E63] font-extrabold text-xs active:scale-95">
           I have paid
         </button>
-        <button type="button" onclick="submitCancelReasonAndUnlockButton()" class="py-3 px-3 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs shadow-md active:scale-95">
+        <button type="button" onclick="submitCancelReasonAndUnlockButton(event)" class="py-3 px-3 rounded-2xl pink-btn-gradient text-white font-extrabold text-xs shadow-md active:scale-95">
           Confirm Reason
         </button>
       </div>
@@ -1854,6 +1854,9 @@
         btn.disabled = false;
         btn.removeAttribute('aria-disabled');
         btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (!document.getElementById('btn-do-recharge-label')) {
+          btn.innerHTML = '<span id="btn-do-recharge-label">Continue ₹800</span><i class="fa-solid fa-arrow-right text-xs"></i>';
+        }
       }
       syncContinueRechargeButton();
     }
@@ -1937,7 +1940,11 @@
       }
     }
 
-    function submitCancelReasonAndUnlockButton() {
+    function submitCancelReasonAndUnlockButton(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       const selected = document.querySelector('input[name="tx_cancel_reason"]:checked');
       if (!selected) {
         return showToast('Please select a reason first!', 'error');
@@ -1952,6 +1959,15 @@
       }
 
       const pending = getPendingTransaction();
+      clearPendingTransaction();
+
+      const incompleteModal = document.getElementById('incomplete-tx-modal');
+      const reasonModal = document.getElementById('cancel-reason-modal');
+      if (incompleteModal) incompleteModal.classList.add('hidden');
+      if (reasonModal) reasonModal.classList.add('hidden');
+
+      setRechargeButtonLockedState(false);
+
       if (pending && currentCustomer) {
         currentCustomer.ledger = [{
           id: pending.orderId,
@@ -1962,11 +1978,9 @@
           date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
         }, ...(currentCustomer.ledger || [])].slice(0, 100);
         saveCurrentCustomerState();
+        renderRecentDepositRequests();
       }
 
-      clearPendingTransaction();
-      document.getElementById('cancel-reason-modal').classList.add('hidden');
-      setRechargeButtonLockedState(false);
       showToast('Reason saved! Payment button is clickable again.', 'success');
     }
 
@@ -2158,6 +2172,8 @@
         setRechargeButtonLockedState(true);
         navigateTo('recharge');
         openIncompleteTransactionModal(pending);
+      } else {
+        setRechargeButtonLockedState(false);
       }
     });
 
@@ -3171,6 +3187,7 @@
             paymentUrl: data.paymentUrl,
             expiresAt: Date.now() + (15 * 60 * 1000)
           });
+          btn.innerHTML = oldHtml;
           setRechargeButtonLockedState(true);
           window.location.href = data.paymentUrl;
           return;
