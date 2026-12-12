@@ -16,11 +16,11 @@ function getDb() {
 }
 
 async function readRawBody(req) {
-  if (req.body && typeof req.body === 'object') {
-    return JSON.stringify(req.body);
-  }
   if (typeof req.body === 'string') {
     return req.body;
+  }
+  if (req.body && typeof req.body === 'object') {
+    return JSON.stringify(req.body);
   }
   const chunks = [];
   for await (const chunk of req) {
@@ -30,55 +30,121 @@ async function readRawBody(req) {
 }
 
 function isValidSignature(rawBody, signatureHeader, secret) {
-  if (!secret || !signatureHeader) return true;
+  if (!secret) return true;
+  if (!signatureHeader) return false;
   try {
-    const expected = crypto
+    const expectedHex = crypto
       .createHmac('sha256', secret)
       .update(rawBody)
       .digest('hex');
+    const expectedB64 = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('base64');
+
     const cleanSig = String(signatureHeader).replace(/^sha256=/i, '').trim();
-    const a = Buffer.from(expected, 'utf8');
+
+    const aHex = Buffer.from(expectedHex, 'utf8');
     const b = Buffer.from(cleanSig, 'utf8');
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
+    if (aHex.length === b.length && crypto.timingSafeEqual(aHex, b)) {
+      return true;
+    }
+
+    const aB64 = Buffer.from(expectedB64, 'utf8');
+    if (aB64.length === b.length && crypto.timingSafeEqual(aB64, b)) {
+      return true;
+    }
+
+    return false;
   } catch (_) {
     return false;
   }
 }
 
+async function findDepositDoc(db, candidates) {
+  for (const id of candidates) {
+    if (!id) continue;
+    const directRef = db.collection('deposits').doc(id);
+    const directSnap = await directRef.get();
+    if (directSnap.exists) {
+      return directRef;
+    }
+  }
+
+  for (const field of ['order_id', 'gateway_order_id', 'txn_id', 'transaction_id']) {
+    for (const val of candidates) {
+      if (!val) continue;
+      const snap = await db.collection('deposits').where(field, '==', val).limit(1).get();
+      if (!snap.empty) {
+        return snap.docs[0].ref;
+      }
+    }
+  }
+
+  return null;
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    return res.status(200).json({ ok: true, service: 'payment-webhook' });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
     const rawBody = await readRawBody(req);
-    const sigHeader = req.headers['x-signature'] || req.headers['x-sunpay-signature'];
-    const apiSecret = process.env.SUNPAY_API_SECRET;
+    const sigHeader =
+      req.headers['x-signature'] ||
+      req.headers['x-sunpay-signature'] ||
+      req.headers['x-webhook-signature'] ||
+      req.headers['signature'];
 
-    if (!isValidSignature(rawBody, sigHeader, apiSecret)) {
+    const webhookSecret =
+      process.env.SUNPAY_WEBHOOK_SECRET || process.env.SUNPAY_API_SECRET;
+
+    if (!isValidSignature(rawBody, sigHeader, webhookSecret)) {
       return res.status(401).json({ error: 'Invalid webhook signature' });
     }
 
     const payload = rawBody ? JSON.parse(rawBody) : (req.body || {});
     const data = payload.data && typeof payload.data === 'object' ? payload.data : payload;
 
-    const orderId = String(
-      data.order_id || data.orderId || data.txn_id || data.transaction_id || ''
-    ).trim();
+    const candidates = [
+      data.order_id,
+      data.orderId,
+      data.merchant_order_id,
+      data.txn_id,
+      data.transaction_id,
+      data.gateway_order_id,
+      payload.order_id,
+      payload.orderId
+    ]
+      .map((v) => String(v || '').trim())
+      .filter(Boolean);
+
+    const primaryOrderId = candidates[0] || '';
 
     const rawStatus = String(
-      data.status || data.payment_status || data.state || ''
-    ).trim().toUpperCase();
+      data.status || data.payment_status || data.state || payload.status || ''
+    )
+      .trim()
+      .toUpperCase();
 
     const isSuccess = ['SUCCESS', 'PAID', 'COMPLETED', 'CAPTURED', 'SETTLED'].includes(rawStatus);
     const isFailed = ['FAILED', 'CANCELLED', 'EXPIRED', 'REJECTED'].includes(rawStatus);
 
-    if (!orderId) {
+    if (!primaryOrderId) {
       return res.status(400).json({ error: 'Missing order_id in webhook payload' });
     }
 
     const db = getDb();
-    const depRef = db.collection('deposits').doc(orderId);
+    const depRef = await findDepositDoc(db, candidates);
+
+    if (!depRef) {
+      return res.status(404).json({ error: 'Deposit order not found', candidates });
+    }
 
     const result = await db.runTransaction(async (tx) => {
       const depSnap = await tx.get(depRef);
@@ -87,10 +153,11 @@ export default async function handler(req, res) {
       }
 
       const dep = depSnap.data() || {};
+      const resolvedOrderId = String(dep.order_id || depRef.id);
       const currentStatus = String(dep.status || '').toUpperCase();
 
       if (currentStatus === 'SUCCESS' || currentStatus === 'PAID') {
-        return { ok: true, statusCode: 200, alreadyProcessed: true, orderId };
+        return { ok: true, statusCode: 200, alreadyProcessed: true, orderId: resolvedOrderId };
       }
 
       if (!isSuccess) {
@@ -132,7 +199,7 @@ export default async function handler(req, res) {
         const nextRechargeAfterVip = shouldUnlockVip ? nextRecharge - 800 : nextRecharge;
 
         const ledgerEntry = {
-          id: orderId,
+          id: resolvedOrderId,
           title: shouldUnlockVip
             ? `SunPay Recharge (+₹${paidAmount.toLocaleString('en-IN')}) & VIP Pass Unlocked (-₹800)`
             : `SunPay Recharge (+₹${paidAmount.toLocaleString('en-IN')})`,
@@ -163,13 +230,13 @@ export default async function handler(req, res) {
         });
       }
 
-      return { ok: true, statusCode: 200, orderId, credited: paidAmount };
+      return { ok: true, statusCode: 200, orderId: resolvedOrderId, credited: paidAmount };
     });
 
     return res.status(result.statusCode || 200).json(result);
   } catch (err) {
     return res.status(500).json({
-      error: err.message || 'Internal server error in sunpay-webhook'
+      error: err.message || 'Internal server error in payment-webhook'
     });
   }
 }
